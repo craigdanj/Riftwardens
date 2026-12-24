@@ -1,0 +1,171 @@
+// Game rules: heroes, minions, buildings and items. Ranges and sizes are in tiles, speeds in world units per second.
+(function (K) {
+  K.TILE = 32; K.DT = 1 / 30; K.N = 72; K.SCALE = 1.25;
+  K.MAX_LEVEL = 12; K.SLOTS = 6;
+  K.LANES = ['top', 'mid', 'bot'];
+  // Experience needed to go from level l to the next.
+  K.xpFor = (l) => 110 + 62 * l;
+
+  // ---- things on the map ----
+  // living things splash when they die, the rest go up in sparks.
+  const minion = (d) => ({ armor: 0, ward: 0, sight: 7, minion: true, tags: [], ...d });
+  K.UNITS = {
+    mote: minion({ name: 'Pebbler', race: 'lumen', hp: 330, r: 9, speed: 80, gold: 21, xp: 30, w: { dmg: 13, cd: 1.15, range: 0.5, fx: 'cut' } }),
+    nipper: minion({ name: 'Twigling', race: 'mycel', living: true, hp: 270, r: 8, speed: 80, gold: 19, xp: 27, w: { dmg: 16, cd: 1, range: 0.5, fx: 'claw' } }),
+    rigger: minion({ name: 'Fixbot', race: 'vanguard', hp: 215, r: 9, speed: 80, gold: 16, xp: 24, w: { dmg: 21, cd: 1.35, range: 4.4, fx: 'bolt', proj: 520 } }),
+    bastion: minion({ name: 'Siegebot', race: 'vanguard', turret: true, siege: true, hp: 680, armor: 20, r: 17, speed: 80, gold: 48, xp: 65, w: { dmg: 40, cd: 2, range: 6.2, fx: 'shell', proj: 560, vsBld: 1.8 } }),
+    mite: minion({ name: 'Seedling', race: 'mycel', living: true, summon: true, hp: 190, r: 7.5, speed: 128, gold: 8, xp: 6, w: { dmg: 14, cd: 0.8, range: 0.5, fx: 'claw' } }),
+  };
+
+  // ---- heroes ----
+  // Every pair is [at level or rank 1, added by each further one].
+  // An ability's hit is what it does to enemies: dmg plus ad and ap times the hero's attack and magic, and slow [share, seconds],
+  // root or stun (seconds), burn [damage a second, seconds], missing (extra damage, as a share of the health the target has lost).
+  // self is what the caster gets, ally what friends in the area get.
+  K.HEROES = {
+    grumble: {
+      name: 'Grumble', title: 'the Boulderfist', race: 'lumen', art: 'sentinel', role: 'Tank', about: 'A walking wall. Jumps on people and stands there.', r: 14, speed: 106,
+      hp: [700, 98], mp: [290, 34], ad: [58, 3.2], armor: [32, 4], ward: [28, 2.6], regen: [2.4, 0.3], mregen: [2.4, 0.2], w: { cd: 1.3, range: 0.9, fx: 'blade' },
+      passive: { id: 'crust', name: 'Crust', desc: 'After 7 seconds without damage, a shield worth 10% of his health grows back.' },
+      abilities: [
+        { name: 'Ground Slam', icon: 'slam', kind: 'nova', radius: 3, cd: [8, -0.5], cost: [45, 4], hit: { dmg: [70, 38], ap: 0.6, type: 'magic', slow: [0.4, 1.5] }, fx: 'rock', desc: 'Pounds the ground, hurting and slowing everyone around him.' },
+        { name: 'Thick Skin', icon: 'shield', kind: 'self', cd: [14, -0.8], cost: [50, 4], self: { sh: [85, 45], shHp: 0.08, dur: 4, haste: 0.2 }, desc: 'A shield for 4 seconds, and he walks faster while it lasts.' },
+        { name: 'Rockslide', icon: 'leap', kind: 'dash', range: 7, radius: 3, v: 560, cd: [75, -15], cost: [100, 0], hit: { dmg: [170, 130], ap: 0.7, type: 'magic', stun: 1.1 }, fx: 'rock', shake: 7, desc: 'Leaps a long way and lands on everyone, stunning them.' },
+      ],
+      build: ['boots', 'bark', 'cloak', 'heart', 'heart', 'crown'], first: 0,
+    },
+    runa: {
+      name: 'Runa', title: 'the Runecaster', race: 'lumen', art: 'lancer', role: 'Mage', about: 'Big spells from far away. Falls over if touched.', r: 13, speed: 101,
+      hp: [510, 74], mp: [400, 52], ad: [47, 2.4], armor: [18, 3.2], ward: [26, 1.8], regen: [1.3, 0.15], mregen: [4.2, 0.45], w: { cd: 1.45, range: 5.2, fx: 'bolt', proj: 620 },
+      passive: { id: 'echo', name: 'Echo', desc: 'After using an ability, her next attack deals extra magic damage.' },
+      abilities: [
+        { name: 'Rune Bolt', icon: 'bolt', kind: 'line', range: 8, width: 0.55, v: 640, cd: [5.5, -0.4], cost: [50, 5], hit: { dmg: [80, 42], ap: 0.75, type: 'magic' }, fx: 'rune', desc: 'A fast bolt that hits the first enemy in its way.' },
+        { name: 'Stone Step', icon: 'step', kind: 'blink', range: 5, cd: [18, -1.6], cost: [60, 0], self: { haste: 0.25, dur: 1.5 }, desc: 'Steps through stone to a nearby spot, even past trees.' },
+        { name: 'Runestorm', icon: 'storm', kind: 'zone', range: 8.5, radius: 3.1, delay: 0.75, cd: [75, -15], cost: [100, 0], hit: { dmg: [230, 150], ap: 0.9, type: 'magic', stun: 0.6 }, fx: 'storm', shake: 6, desc: 'After a moment, runes erupt from the ground and stun everyone in the circle.' },
+      ],
+      build: ['rune', 'boots', 'crown', 'fan', 'crown', 'cloak'], first: 0,
+    },
+    shard: {
+      name: 'Shard', title: 'the Shardcat', race: 'lumen', art: 'reaver', role: 'Assassin', about: 'Pounces on the weak and is gone before dinner.', r: 13, speed: 114,
+      hp: [560, 82], mp: [280, 34], ad: [60, 3.7], armor: [24, 3.6], ward: [26, 1.8], regen: [1.9, 0.22], mregen: [2.6, 0.25], w: { cd: 1.1, range: 0.9, fx: 'blade' },
+      passive: { id: 'hunger', name: 'Hungry', desc: 'Attacks deal 20% more damage to anyone below half health.' },
+      abilities: [
+        { name: 'Pounce', icon: 'leap', kind: 'dash', range: 5.5, radius: 1.5, v: 780, cd: [9, -0.7], cost: [40, 3], hit: { dmg: [60, 32], ad: 0.7, type: 'phys' }, fx: 'shard', desc: 'Leaps to a spot and scratches everyone there.' },
+        { name: 'Crystal Claws', icon: 'claws', kind: 'self', cd: [13, -0.8], cost: [45, 0], self: { aspd: 0.5, leech: 0.2, dur: 4 }, desc: 'Attacks 50% faster and heals from it for 4 seconds.' },
+        { name: 'Shatter', icon: 'shatter', kind: 'dash', range: 6.5, radius: 1.7, v: 900, cd: [62, -14], cost: [90, 0], hit: { dmg: [140, 95], ad: 0.9, type: 'phys', missing: 0.22 }, fx: 'shard', shake: 4, desc: 'A finishing leap. The more hurt its victims are, the harder it hits.' },
+      ],
+      build: ['stick', 'boots', 'thorn', 'hammer', 'gloves', 'hammer'], first: 0,
+    },
+    oak: {
+      name: 'Grandpa Oak', title: 'the Old Oak', race: 'mycel', living: true, art: 'mauler', role: 'Tank', about: 'Slow to anger, slower to forget. Brings the grandchildren.', r: 16, speed: 100,
+      hp: [730, 102], mp: [300, 34], ad: [61, 3.3], armor: [30, 3.8], ward: [28, 2.6], regen: [2.6, 0.34], mregen: [2.5, 0.2], w: { cd: 1.45, range: 1, fx: 'claw' },
+      passive: { id: 'sun', name: 'Sunbathing', desc: 'Heals 1.4% of his health every second after 5 seconds without damage.' },
+      abilities: [
+        { name: 'Grasping Roots', icon: 'roots', kind: 'line', range: 7.5, width: 0.7, v: 480, cd: [10.5, -0.6], cost: [50, 4], hit: { dmg: [65, 34], ap: 0.5, type: 'magic', root: 1.3 }, fx: 'root', desc: 'Roots race along the ground and hold the first enemy they reach.' },
+        { name: 'Long Drink', icon: 'heal', kind: 'self', cd: [16, -0.9], cost: [55, 4], self: { hot: [80, 50], hotMissing: 0.12, dur: 4 }, desc: 'Heals over 4 seconds, more if he is badly hurt.' },
+        { name: 'Grandchildren', icon: 'seeds', kind: 'summon', radius: 3.2, count: [4, 2], life: 14, cd: [78, -14], cost: [100, 0], hit: { dmg: [110, 80], ap: 0.5, type: 'magic', slow: [0.45, 2] }, fx: 'root', shake: 4, desc: 'Shakes the ground and calls up Seedlings that fight at his side for 14 seconds.' },
+      ],
+      build: ['boots', 'bark', 'heart', 'cloak', 'heart', 'hammer'], first: 0,
+    },
+    weaver: {
+      name: 'Weaver', title: 'the Vinespinner', race: 'mycel', living: true, art: 'webber', role: 'Control', about: 'Nobody leaves until she says so.', r: 14, speed: 102,
+      hp: [530, 76], mp: [370, 48], ad: [48, 2.5], armor: [20, 3.3], ward: [26, 1.9], regen: [1.5, 0.17], mregen: [4, 0.42], w: { cd: 1.4, range: 5, fx: 'web', proj: 520 },
+      passive: { id: 'sticky', name: 'Sticky', desc: 'Her attacks slow whoever they hit by 20% for 1.2 seconds.' },
+      abilities: [
+        { name: 'Web Shot', icon: 'web', kind: 'zone', range: 7.5, radius: 2, delay: 0.45, cd: [8, -0.5], cost: [50, 5], hit: { dmg: [72, 37], ap: 0.6, type: 'magic', slow: [0.5, 2] }, fx: 'web', desc: 'A sticky web that hurts and slows everyone it lands on.' },
+        { name: 'Cocoon', icon: 'cocoon', kind: 'ally', range: 7, cd: [11, -0.6], cost: [55, 5], ally: { sh: [75, 42], ap: 0.6, dur: 4, haste: 0.2 }, desc: 'Wraps the most hurt hero nearby, or herself, in a shield for 4 seconds.' },
+        { name: 'The Great Web', icon: 'greatweb', kind: 'zone', range: 8, radius: 3.6, delay: 0.7, cd: [82, -14], cost: [100, 0], hit: { dmg: [160, 110], ap: 0.7, type: 'magic', root: 1.8 }, fx: 'web', shake: 3, desc: 'An enormous web that holds everyone inside in place.' },
+      ],
+      build: ['rune', 'boots', 'fan', 'crown', 'cloak', 'heart'], first: 0,
+    },
+    petal: {
+      name: 'Petal', title: 'the Sapspitter', race: 'mycel', living: true, art: 'spitter', role: 'Marksman', about: 'Pretty flower. Terrible manners.', r: 12, speed: 101,
+      hp: [510, 76], mp: [290, 36], ad: [56, 3.5], armor: [20, 3.2], ward: [24, 1.6], regen: [1.4, 0.17], mregen: [2.8, 0.28], w: { cd: 1.2, range: 5.7, fx: 'spit', proj: 640 },
+      passive: { id: 'splash', name: 'Splatter', desc: 'Every third attack splashes on to enemies around the target.' },
+      abilities: [
+        { name: 'Sticky Sap', icon: 'sap', kind: 'line', range: 7.5, width: 0.6, v: 600, cd: [8.5, -0.5], cost: [45, 4], hit: { dmg: [65, 34], ad: 0.6, type: 'phys', slow: [0.4, 1.8] }, fx: 'sap', desc: 'A gob of sap that hurts and slows the first enemy it hits.' },
+        { name: 'Full Bloom', icon: 'bloom', kind: 'self', cd: [16, -0.9], cost: [50, 0], self: { aspd: [0.4, 0.07], haste: 0.15, dur: 5 }, desc: 'Attacks much faster and walks a little faster for 5 seconds.' },
+        { name: 'Sap Rain', icon: 'rain', kind: 'zone', range: 8, radius: 3.3, delay: 0.4, dur: 3, every: 0.5, cd: [75, -14], cost: [100, 0], hit: { dmg: [40, 24], ad: 0.28, type: 'phys', slow: [0.3, 0.7] }, fx: 'sap', desc: 'Sap pours down on an area for 3 seconds.' },
+      ],
+      build: ['stick', 'boots', 'gloves', 'hammer', 'thorn', 'hammer'], first: 1,
+    },
+    slugger: {
+      name: 'Slugger', title: 'the Double Barrel', race: 'vanguard', art: 'breaker', role: 'Marksman', about: 'Two arms, both of them cannons. Cannot hold a cup.', r: 14, speed: 98,
+      hp: [540, 78], mp: [280, 34], ad: [59, 3.5], armor: [23, 3.4], ward: [24, 1.6], regen: [1.5, 0.18], mregen: [2.6, 0.26], w: { cd: 1.35, range: 5.9, fx: 'slug', proj: 640 },
+      passive: { id: 'wrecker', name: 'Wrecker', desc: 'Attacks deal 25% more damage to towers and other buildings.' },
+      abilities: [
+        { name: 'Both Barrels', icon: 'barrels', kind: 'cone', range: 5, arc: 0.95, cd: [7.5, -0.5], cost: [45, 4], hit: { dmg: [70, 34], ad: 0.75, type: 'phys' }, fx: 'shell', desc: 'Fires both cannons at once at everything in front.' },
+        { name: 'Rocket Boots', icon: 'boots', kind: 'dash', range: 4.6, radius: 0, v: 620, cd: [14, -1], cost: [50, 0], self: { haste: 0.25, dur: 2 }, fx: 'smoke', desc: 'A quick jet out of trouble, or into it.' },
+        { name: 'The Big One', icon: 'shell', kind: 'line', range: 30, width: 1, v: 820, stops: 'hero', splash: 2.2, cd: [80, -14], cost: [100, 0], hit: { dmg: [250, 160], ad: 1, type: 'phys', stun: 0.4 }, fx: 'big', shake: 7, desc: 'A shell that flies past minions and across the map until it finds a hero.' },
+      ],
+      build: ['stick', 'boots', 'hammer', 'gloves', 'hammer', 'thorn'], first: 0,
+    },
+    toasty: {
+      name: 'Toasty', title: 'the Toaster', race: 'vanguard', art: 'scorcher', role: 'Fighter', about: 'Two slots, four settings, all of them "burnt".', r: 14, speed: 106,
+      hp: [630, 90], mp: [330, 40], ad: [52, 2.8], armor: [28, 3.7], ward: [28, 2.3], regen: [2, 0.25], mregen: [3.2, 0.32], w: { cd: 1.15, range: 2.4, fx: 'flame' },
+      passive: { id: 'burn', name: 'Crispy', desc: 'Attacks set the target on fire for 2 seconds.' },
+      abilities: [
+        { name: 'Hot Toast', icon: 'toast', kind: 'zone', range: 6.5, radius: 1.7, delay: 0.5, cd: [6.5, -0.4], cost: [45, 4], hit: { dmg: [68, 36], ap: 0.65, type: 'magic', burn: [12, 2] }, fx: 'toast', desc: 'Pops two slices high in the air. They come down on fire.' },
+        { name: 'Overheat', icon: 'flame', kind: 'zone', follow: true, radius: 2.5, delay: 0, dur: 4, every: 0.5, cd: [13.5, -0.8], cost: [55, 4], hit: { dmg: [17, 9], ap: 0.16, type: 'magic' }, self: { haste: 0.22, dur: 4 }, fx: 'fire', desc: 'Glows red hot for 4 seconds: walks faster and burns everyone close by.' },
+        { name: 'Setting Four', icon: 'blast', kind: 'cone', range: 5.6, arc: 1.15, cd: [68, -14], cost: [100, 0], hit: { dmg: [210, 135], ap: 0.8, type: 'magic', slow: [0.4, 2], burn: [30, 3] }, fx: 'fire', shake: 5, desc: 'The setting nobody should use. A huge blast of flame in front.' },
+      ],
+      build: ['rune', 'boots', 'heart', 'crown', 'bark', 'crown'], first: 0,
+    },
+    patch: {
+      name: 'Patch', title: 'the Patchbot', race: 'vanguard', art: 'medic', role: 'Support', about: 'Qualified in medicine and light plumbing.', r: 12, speed: 104,
+      hp: [540, 78], mp: [390, 50], ad: [46, 2.4], armor: [22, 3.3], ward: [28, 2], regen: [1.6, 0.18], mregen: [4.4, 0.46], w: { cd: 1.35, range: 4.8, fx: 'bolt', proj: 600 },
+      passive: { id: 'care', name: 'Bedside Manner', desc: 'Friendly heroes near Patch slowly heal, even in a fight.' },
+      abilities: [
+        { name: 'Zap Paddles', icon: 'paddles', kind: 'line', range: 6.8, width: 0.6, v: 620, cd: [9.5, -0.5], cost: [50, 5], hit: { dmg: [68, 36], ap: 0.6, type: 'magic', stun: 0.8 }, fx: 'zap', desc: 'Clear! A shock that stuns the first enemy it hits.' },
+        { name: 'Patch Up', icon: 'heal', kind: 'ally', range: 6.8, cd: [9, -0.5], cost: [65, 7], ally: { heal: [78, 42], ap: 0.55 }, desc: 'Heals the most hurt hero nearby, Patch included.' },
+        { name: 'Group Checkup', icon: 'cross', kind: 'nova', radius: 6.5, cd: [88, -15], cost: [110, 0], ally: { heal: [190, 125], ap: 0.8, haste: 0.25, dur: 2.5 }, fx: 'heal', desc: 'Heals every friendly hero around and hurries them along.' },
+      ],
+      build: ['rune', 'boots', 'fan', 'cloak', 'heart', 'crown'], first: 0,
+    },
+  };
+  for (const [id, h] of Object.entries(K.HEROES)) { h.id = id; h.hero = true; h.sight = 9; h.tags = []; for (const a of h.abilities) if (a.stops === undefined) a.stops = 'any'; }
+
+  // ---- bases ----
+  // One set per race. Towers stand in rows: 0 is the outermost.
+  K.RACES = {
+    lumen: { name: 'Golems', core: 'sanctum', barracks: 'hall', tower: 'obelisk', rival: 'mycel' },
+    mycel: { name: 'Treants', core: 'heart', barracks: 'den', tower: 'lasher', rival: 'vanguard' },
+    vanguard: { name: 'Robots', core: 'core', barracks: 'barracks', tower: 'howitzer', rival: 'lumen' },
+  };
+  const TOWER = { role: 'tower', w: 2, h: 2, hp: 2100, armor: 40, ward: 40, sight: 9 }, CORE = { role: 'core', w: 4, h: 3, hp: 3400, armor: 45, ward: 45, sight: 11 }, BARRACKS = { role: 'barracks', w: 3, h: 3, hp: 1900, armor: 35, ward: 35, sight: 8 };
+  K.BUILDINGS = {
+    obelisk: { ...TOWER, name: 'Storm Obelisk', w1: { fx: 'arc' }, z: 62 }, lasher: { ...TOWER, name: 'Bramble Lasher', living: true, w1: { fx: 'spit', proj: 760 }, z: 46 }, howitzer: { ...TOWER, name: 'Big Bertha', w1: { fx: 'shell', proj: 760 }, z: 34 },
+    hall: { ...BARRACKS, name: 'Stone Circle' }, den: { ...BARRACKS, name: 'Hollow Trunk', living: true }, barracks: { ...BARRACKS, name: 'Bot Assembler' },
+    sanctum: { ...CORE, name: 'Mountain Hall', w1: { fx: 'bolt', proj: 760 }, z: 60 }, heart: { ...CORE, name: 'Elder Tree', living: true, w1: { fx: 'spit', proj: 760 }, z: 60 }, core: { ...CORE, name: 'Mainframe', w1: { fx: 'bolt', proj: 760 }, z: 50 },
+  };
+  for (const [race, r] of Object.entries(K.RACES)) for (const k of ['core', 'barracks', 'tower']) K.BUILDINGS[r[k]].race = race;
+  for (const [id, d] of Object.entries(K.BUILDINGS)) { d.id = id; d.bld = true; d.tags = []; if (d.w1) Object.assign(d.w1, { dmg: d.role === 'core' ? 170 : 125, cd: 1.05, range: 6.4 }); }
+  for (const [id, d] of Object.entries(K.UNITS)) { d.id = id; d.unit = true; d.art = id; }
+  // Which minions march in a wave. A Siegebot joins every third one.
+  K.WAVE = ['mote', 'nipper', 'mote', 'rigger', 'rigger'];
+
+  // ---- items ----
+  // ad attack, ap magic, aspd attack speed, leech healing from attacks, cdr faster abilities.
+  K.ITEMS = {
+    boots: { name: 'Springy Boots', cost: 300, icon: 'boots', one: true, st: { speed: 16 }, desc: 'Walk 15% faster' },
+    stick: { name: 'Sharp Stick', cost: 350, icon: 'stick', st: { ad: 13 }, desc: '+13 attack' },
+    rune: { name: 'Glowing Rune', cost: 400, icon: 'bolt', st: { ap: 26, mregen: 1 }, desc: '+26 magic, +1 mana a second' },
+    bark: { name: 'Bark Vest', cost: 450, icon: 'shield', st: { armor: 28, hp: 80 }, desc: '+28 armor, +80 health' },
+    cloak: { name: 'Rune Cloak', cost: 450, icon: 'cloak', st: { ward: 32, hp: 80 }, desc: '+32 magic armor, +80 health' },
+    battery: { name: 'Spare Battery', cost: 400, icon: 'battery', st: { mp: 220, mregen: 2.5 }, desc: '+220 mana, +2.5 mana a second' },
+    gloves: { name: 'Quick Gloves', cost: 850, icon: 'claws', st: { aspd: 0.32, ad: 8 }, desc: '32% faster attacks, +8 attack' },
+    fan: { name: 'Cooling Fan', cost: 900, icon: 'fan', st: { cdr: 0.2, ap: 22, mp: 100 }, desc: 'Abilities ready 20% sooner, +22 magic, +100 mana' },
+    thorn: { name: 'Thirsty Thorn', cost: 1000, icon: 'thorn', st: { ad: 20, leech: 0.12 }, desc: '+20 attack, attacks heal you for 12%' },
+    heart: { name: 'Mountain Heart', cost: 1100, icon: 'heart', st: { hp: 420, regen: 5 }, desc: '+420 health, +5 health a second' },
+    hammer: { name: 'Big Hammer', cost: 1150, icon: 'slam', st: { ad: 42 }, desc: '+42 attack' },
+    crown: { name: 'Crystal Crown', cost: 1250, icon: 'crown', st: { ap: 80 }, desc: '+80 magic' },
+  };
+  for (const [id, d] of Object.entries(K.ITEMS)) d.id = id;
+
+  // think: seconds between decisions. aim: how far off, in tiles. nerve: how readily it fights. last: how often it waits for the finishing blow.
+  K.LEVELS = {
+    easy: { name: 'Easygoing', think: 0.7, aim: 1.5, skill: 0.35, nerve: 0.75, last: 0.2, gold: 0.8, note: 'Slow to react and often misses.' },
+    normal: { name: 'Fair Fight', think: 0.4, aim: 0.75, skill: 0.7, nerve: 1, last: 0.6, gold: 1, note: 'Knows the game. Plays by the same rules as you.' },
+    hard: { name: 'Merciless', think: 0.2, aim: 0.3, skill: 1, nerve: 1.15, last: 0.95, gold: 1.12, note: 'Quick, accurate, and earns 12% more gold.' },
+  };
+})(globalThis.K = globalThis.K || {});
