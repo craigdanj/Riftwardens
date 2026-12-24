@@ -2,7 +2,7 @@
 
 A three-lane battle arena for phones and browsers. Two bases, three lanes, towers along each of them, and small helpers that march out every 26 seconds. Pick one of nine heroes, fight your way down a lane, break the towers, then the building behind them, then the heart of the enemy base.
 
-It grew out of [Rock, Bark & Bolt](../Rock-Bark-Bolt) and shares its world of golems, treants and robots. It is plain JavaScript on a canvas: no libraries, no build step for the game itself.
+It grew out of Rock, Bark & Bolt and shares its world of golems, treants and robots. It is plain JavaScript on a canvas: no libraries, no build step for the game itself.
 
 ## Play
 
