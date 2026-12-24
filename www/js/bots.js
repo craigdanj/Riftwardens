@@ -39,7 +39,7 @@
 
     // ---- one decision ----
     think(h, m) {
-      const S = this.sim, D = h.def; while (h.pts > 0) { const i = [2, D.first, 1 - D.first].find((k) => S.canRank(h, k)); if (i === undefined) break; S.cmd(h.id, { c: 'rank', i }); }
+      const S = this.sim, D = h.def; while (h.pts > 0) { const i = [2, D.first, 1 - D.first].find((k) => S.canRank(h, k)); if (i === undefined || !S.cmd(h.id, { c: 'rank', i })) break; }
       if (h.dead) { this.shop(h, m); m.home = false; return; } if (S.atHome(h)) this.shop(h, m); if (h.dash || h.stunT > 0) return;
       const see = S.players[h.owner].vis, near = (t, r) => hyp(t.x - h.x, t.y - h.y) < r * T, foes = S.heroes.filter((e) => e.owner !== h.owner && !e.dead && see[S.cell(e.x, e.y)] && near(e, 11)), pals = S.heroes.filter((e) => e.owner === h.owner && !e.dead && near(e, 9)), hp = h.hp / h.max, reach = D.w.range * T;
       const tower = S.blds.find((b) => b.owner !== h.owner && b.def.w1 && S.gap(b, h) < b.def.w1.range * T + 18), shielded = tower && S.units.some((u) => !u.hero && u.owner === h.owner && S.gap(tower, u) < tower.def.w1.range * T - 20), hot = tower && (tower.target === h.id || !shielded);

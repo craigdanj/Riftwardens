@@ -73,7 +73,7 @@
     // ---- commands ----
     // c.c is what to do: dir (walk in direction x, y; none to stop), move, attack, atk (hold the attack button), cast, rank, buy, sell, recall, stop.
     cmd(id, c) {
-      const h = this.get(id); if (!h || !h.hero) return false;
+      const h = this.heroes.find((q) => q.id === id); if (!h || (h.dead && !['rank', 'buy', 'sell'].includes(c.c))) return false; // the fallen can still shop and improve abilities
       switch (c.c) {
         case 'dir': h.way = c.x || c.y ? { x: c.x, y: c.y } : null; if (h.way) { h.order = null; h.recall = 0; } return true;
         case 'move': h.order = { t: 'move', x: clamp(c.x, 16, W - 16), y: clamp(c.y, 16, W - 16) }; h.target = 0; h.wpT = 0; h.recall = 0; return true;

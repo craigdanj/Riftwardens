@@ -9,7 +9,7 @@ function play([seed, size, a, b]) {
 }
 if (process.send) process.on('message', (j) => process.send(play(j)));
 else {
-  const n = +process.argv[2] || 24, size = +process.argv[3] || 3, a = process.argv[4] || 'normal', b = process.argv[5] || 'normal', jobs = Array.from({ length: n }, (_, i) => [i + 1, size, a, b]), out = [];
+  const n = +process.argv[2] || 24, size = +process.argv[3] || 3, a = process.argv[4] || 'normal', b = process.argv[5] || 'normal', limit = +process.env.LIMIT || 55, jobs = Array.from({ length: n }, (_, i) => [i + 1, size, a, b]), out = [];
   const done = () => {
     const f = (v, d = 1) => v.toFixed(d), mean = (l) => l.reduce((p, q) => p + q, 0) / Math.max(1, l.length), fin = out.filter((r) => r.winner !== null), broken = out.filter((r) => r.bad); console.log(`${n} matches ${size} v ${size}, ${a} against ${b}: side 0 won ${fin.filter((r) => r.winner === 0).length}, side 1 won ${fin.filter((r) => r.winner === 1).length}, unfinished ${n - fin.length}, broken ${broken.length}`);
     console.log(`length ${f(Math.min(...out.map((r) => r.min)))} to ${f(Math.max(...out.map((r) => r.min)))} minutes, ${f(mean(out.map((r) => r.min)))} on average; ${f(mean(out.map((r) => r.kills[0] + r.kills[1])))} kills; ${f(mean(out.map((r) => r.ms / r.min)))} ms a minute`);
@@ -17,5 +17,6 @@ else {
     console.log('hero      games  won  kills deaths assists minions level  damage  gold  casts a game'); for (const [id, q] of Object.entries(by).sort((p, r) => r[1].w / r[1].n - p[1].w / p[1].n)) console.log(id.padEnd(9), String(q.n).padStart(5), (f(q.w / q.n * 100, 0) + '%').padStart(5), ...['k', 'd', 'a', 'cs', 'lvl', 'dealt', 'gold'].map((k) => f(q[k] / q.n, k === 'dealt' || k === 'gold' ? 0 : 1).padStart(7)), ' ', [0, 1, 2].map((i) => f((casts[id + i] || 0) / q.n, 0)).join(' / '));
     if (broken.length) { console.log(broken.map((r) => r.bad)); process.exitCode = 1; }
   };
+  setTimeout(() => { console.log(`Stopped after ${limit} seconds with ${out.length} of ${n} matches played.`); if (out.length) done(); process.exit(1); }, limit * 1000).unref();
   for (let i = 0; i < Math.min(jobs.length, Math.max(2, os.cpus().length - 4)); i++) { const w = fork(__filename), next = () => { const j = jobs.shift(); if (j) w.send(j); else w.disconnect(); }; w.on('message', (r) => { out.push(r); if (out.length === n) done(); next(); }); w.on('exit', (c) => { if (c) { console.log('a match crashed'); process.exit(1); } }); next(); }
 }
