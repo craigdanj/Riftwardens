@@ -10,6 +10,5 @@ for (const book of ['robots', 'treants', 'golems', 'world']) for (const line of 
 fs.writeFileSync(path.join(out, 'scenery.js'), scenery.join('\n') + '\n');
 // The ground's repeating close-up. The rock pieces belong to the other game's maps, so they stay behind.
 const K = { LAND: {} }; new Function('K', fs.readFileSync(path.join(from, `www/pics/map-${WANT.ground}.js`), 'utf8'))(K); const l = K.LAND[WANT.ground];
-fs.writeFileSync(path.join(out, 'ground.js'), `K.LAND = ${JSON.stringify({ ground: l.ground, top: l.top, soil: l.soil })};\n`);
 if (left.size) { console.error('Not found: ' + [...left].join(', ')); process.exit(1); }
 console.log('Copied ' + (WANT.types.length + WANT.scenery.length) + ' pictures and the ground.');
