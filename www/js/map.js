@@ -19,28 +19,32 @@
   const CORE = [9, 62], TOP = [[11, 54], [11, 17], [13, 13], [17, 11], [54, 11]], MID = [[14, 57], [57, 14]], BOT = TOP.map(flip);
   // As seen by side 0. For side 1 everything is turned half way round.
   const HOME = {
-    core: CORE, fountain: [4.5, 66.5],
-    top: { path: TOP, barracks: [8, 50], towers: [[7, 21], [7, 32], [7, 43]] },
-    mid: { path: MID, barracks: [16.5, 54.5], towers: [[32.6, 42.2], [27.6, 47.2], [22.6, 52.2]] },
-    bot: { path: BOT, barracks: flip([8, 50]), towers: [[7, 21], [7, 32], [7, 43]].map(flip) },
+    core: [9.5, 62], fountain: [4.5, 66.5], // things an even number of tiles wide sit on halves, so that turning the map round lands on whole tiles
+    top: { path: TOP, barracks: [8, 50], towers: [[7.5, 21.5], [7.5, 32.5], [7.5, 43.5]] },
+    mid: { path: MID, barracks: [16, 55], towers: [[32.5, 42.5], [27.5, 47.5], [22.5, 52.5]] },
+    bot: { path: BOT, barracks: flip([8, 50]), towers: [[7.5, 21.5], [7.5, 32.5], [7.5, 43.5]].map(flip) },
   };
   const DEF = { name: 'The Three Lanes', seed: 63, ground: [[104, 148, 56], [142, 180, 70]], tint: [150, 118, 74], rock: [122, 116, 118], top: [128, 170, 74], water: [58, 138, 158] };
   const TRAILS = [[[11, 38], [18, 42], [26, 44]], [[11, 26], [20, 30], [31, 39]], [[20, 30], [18, 42]], [[17, 17], [20, 30]]]; // paths through the woods
 
+  // Round places with something to look at in them: x, y, how wide, what kind. Nobody can walk there. Each comes four times, once per quarter.
+  const SPOTS = [[24.6, 37.4, 3.1, 'great'], [25.6, 30.6, 2.3, 'tall'], [15.6, 33.4, 2.2, 'tall'], [16.6, 22.4, 2.4, 'pond'], [17.4, 47.6, 2.1, 'tall'], [3.2, 27, 2.4, 'tall'], [3.4, 37.6, 2.3, 'pond'], [3.8, 12, 2.6, 'great']];
   K.makeMap = function () {
     const s = DEF.seed, wall = new Uint8Array(N * N), rock = new Uint8Array(N * N), lane = new Float32Array(N * N), water = new Float32Array(N * N);
     const quarter = (x, y) => { if (x > y) [x, y] = turn([x, y]); if (x + y > L) [x, y] = flip([x, y]); return [x, y]; };
-    K.landAt = (px, py) => { // how much road and river there is at a point, in tiles; 1 is full
-      const [x, y] = quarter(px, py), n = (K.noise(px * 0.55, py * 0.55, s + 9) - 0.5) * 1.6, d = Math.min(toLine(x, y, TOP), toLine(x, y, MID)), c = (v) => Math.max(0, Math.min(1, v)), base = hyp(x - CORE[0], y - CORE[1]);
-      return { road: c((2.5 + n - d) / 0.9) * c((base - 4) / 4), river: c((2.4 + n * 0.8 - Math.abs(x - y) / 1.414) / 0.7) };
+    // How far inside the road, the river, a path or a pond a point is, in tiles: more than 0 is inside. core: how far it is from the nearest base.
+    K.landAt = (px, py) => {
+      const [x, y] = quarter(px, py), n = (K.noise(px * 0.55, py * 0.55, s + 9) - 0.5) * 1.6, pond = Math.max(...SPOTS.filter((q) => q[3] === 'pond').map(([a, b, r]) => r - 0.35 - hyp(x - a, y - b)));
+      return { road: 2.3 + n - Math.min(toLine(x, y, TOP), toLine(x, y, MID)), river: 2.4 + n * 0.8 - Math.abs(x - y) / 1.414, trail: 0.9 + n * 0.7 - Math.min(...TRAILS.map((l) => toLine(x, y, l))), pond: pond + n * 0.3, core: hyp(x - CORE[0], y - CORE[1]) };
     };
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const i = y * N + x, [a, b] = quarter(x, y), d = Math.min(toLine(a, b, TOP), toLine(a, b, MID)), base = hyp(a - CORE[0], b - CORE[1]), rough = (K.noise(a * 0.5, b * 0.5, s) - 0.5) * 2;
+      const spot = SPOTS.find(([p, q, r]) => hyp(a - p, b - q) < r); if (spot) { wall[i] = spot[3] === 'pond' ? 4 : 3; continue; }
       const river = Math.abs(a - b) / 1.414, trail = Math.min(...TRAILS.map((l) => toLine(a, b, l)));
       if (Math.abs(base - 18.5) < 1.1 && d > 4.2) { rock[i] = wall[i] = 1; continue; } // the wall round each base, open where the lanes leave
       if (base < 18.5) { if (a < 1 || b > L - 1) wall[i] = 2; continue; }
       if (d < 4.4 + rough * 0.7 || river < 3 + rough * 0.6 || trail < 1.7 + rough * 0.4) { if (a < 1 && river > 3) wall[i] = 2; continue; }
-      if (a < 2 || K.noise(a * 0.28, b * 0.28, s + 3) > 0.27) wall[i] = 2; // woods
+      if (a < 2 || K.noise(a * 0.28, b * 0.28, s + 3) > 0.2) wall[i] = 2; // woods
     }
     const sides = [0, 1].map((side) => {
       const at = side ? turn : (p) => p, H = HOME, spot = (p, w, h) => { const [cx, cy] = at(p), tx = Math.round(cx + 0.5 - w / 2), ty = Math.round(cy + 0.5 - h / 2); return { tx, ty, w, h, x: (tx + w / 2) * K.TILE, y: (ty + h / 2) * K.TILE }; };
@@ -49,6 +53,11 @@
       const f = at(H.fountain); return { core: spot(H.core, 4, 3), fountain: { x: (f[0] + 0.5) * K.TILE, y: (f[1] + 0.5) * K.TILE }, lanes };
     });
     for (const sd of sides) for (const b of [sd.core, ...K.LANES.flatMap((l) => [sd.lanes[l].barracks, ...sd.lanes[l].towers])]) for (let y = b.ty - 1; y <= b.ty + b.h; y++) for (let x = b.tx - 1; x <= b.tx + b.w; x++) if (x >= 0 && y >= 0 && x < N && y < N) wall[y * N + x] = rock[y * N + x] = 0;
-    return { id: 'arena', def: DEF, wall, rock, sides };
+    // Close off grass that no path leads to, so that every place that looks open is open.
+    const seen = new Uint8Array(N * N), todo = [Math.floor(sides[0].fountain.y / K.TILE) * N + Math.floor(sides[0].fountain.x / K.TILE)]; seen[todo[0]] = 1;
+    while (todo.length) { const i = todo.pop(), x = i % N, y = i / N | 0; for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + p, Y = y + q, j = Y * N + X; if (X >= 0 && Y >= 0 && X < N && Y < N && !seen[j] && !wall[j]) { seen[j] = 1; todo.push(j); } } }
+    for (let i = 0; i < N * N; i++) if (!seen[i] && !wall[i]) wall[i] = 2;
+    const spots = SPOTS.flatMap(([x, y, r, kind], n) => [[x, y], flip([x, y]), turn([x, y]), turn(flip([x, y]))].map(([a, b], k) => ({ x: (a + 0.5) * K.TILE, y: (b + 0.5) * K.TILE, r: r * K.TILE, kind, n, k })));
+    return { id: 'arena', def: DEF, wall, rock, sides, spots };
   };
 })(globalThis.K);
