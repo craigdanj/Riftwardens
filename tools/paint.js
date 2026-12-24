@@ -2,38 +2,42 @@
 // node tools/paint.js draft <names or files>: one quick picture of them all, build/draft.png, without touching the game.
 const { fork } = require('child_process'), os = require('os'), path = require('path'), fs = require('fs'), { MODEL, OWNER, FILES, paint } = require('../art/sculpt.js'), { png } = require('./png.js');
 const RACES = FILES, owner = OWNER;
-const dirsOf = (u) => u.fix ? 1 : 16, posesOf = (u) => u.poses || (u.fix || u.part || u.air ? 1 : 4), scale = (u) => u.S || (u.fix ? 2.4 : 2.7);
+const dirsOf = (u) => u.fix ? 1 : 16, posesOf = (u) => u.poses || (u.act ? 8 : u.fix || u.part || u.air ? 1 : 4), scale = (u) => u.S || (u.fix ? 2.4 : 2.9);
+for (const n of Object.keys(MODEL)) if (OWNER[n] === n) { const u = MODEL[n]; MODEL[n + '!'] = { ...u, view: 0.3, wide: [u.rad + 10, u.rad + 14, u.tall + 6, u.rad * 0.55] }; } // the same heroes seen from lower down
 if (process.send) process.on('message', ([n, d, p, S, SS]) => { const r = paint(n, d, p, S, SS); process.send({ n, d, p, w: r.w, h: r.h, ox: r.ox, oy: r.oy, b: r.data.toString('base64') }); });
+else if (process.argv[2] === 'portraits') { // one large picture of each hero, seen from lower down: www/pics/portraits.js
+  const heroes = Object.keys(MODEL).filter((n) => OWNER[n] === n), out = {}; let left = heroes.length;
+  for (const n of heroes) { const w = fork(__filename); w.on('message', (r) => { out[n] = pack('face:' + n, [{ ...r, px: Buffer.from(r.b, 'base64') }], { S: 7, n: 1, poses: 1, top: 60 }); w.disconnect(); if (!--left) { fs.writeFileSync(path.join(__dirname, '../www/pics/portraits.js'), '// Made by tools/paint.js portraits.\n' + heroes.map((h) => out[h]).join('\n') + '\n'); console.log(heroes.length + ' portraits'); } }); w.send([n + '!', n === 'weaver' || n === 'shard' ? 0.9 : 1.35, 0, 7, 2]); }
+}
 else {
   const args = process.argv.slice(2), draft = args[0] === 'draft', want = draft ? args.slice(1) : args, names = Object.keys(MODEL).filter((n) => owner[n]).filter((n) => !want.length || want.includes(n) || want.includes(owner[n])), jobs = [], got = {}, t0 = Date.now();
-  for (const n of names) { const u = MODEL[n]; got[n] = []; if (draft) for (const [d, p] of u.fix ? Array.from({ length: Math.min(posesOf(u), 3) }, (_, i) => [0, i]) : u.part || u.air ? [[2, 0], [5, 0]] : [[2, 0], [4, 1], [10, 0], [1, 3]]) jobs.push([n, d, Math.min(p, posesOf(u) - 1), +process.env.DS || 2, 1]); else for (let p = 0; p < posesOf(u); p++) for (let d = 0; d < dirsOf(u); d++) jobs.push([n, d, p, scale(u), 2]); }
-  jobs.sort((a, b) => MODEL[b[0]].rad - MODEL[a[0]].rad); let left = jobs.length;
+  for (const n of names) { const u = MODEL[n]; got[n] = []; if (draft) for (const [d, p] of u.fix ? Array.from({ length: Math.min(posesOf(u), 3) }, (_, i) => [0, i]) : u.part || u.air ? [[2, 0], [5, 0]] : u.act ? [[2, 0], [0, 1], [4, 3], [10, 0], [1, 5], [1, 6], [3, 7]] : [[2, 0], [4, 1], [10, 0], [1, 3]]) jobs.push([n, d, Math.min(p, posesOf(u) - 1), +process.env.DS || 2, 1]); else for (let p = 0; p < posesOf(u); p++) for (let d = 0; d < dirsOf(u); d++) jobs.push([n, d, p, scale(u), 2]); }
+  const books = RACES.filter((q) => names.some((n) => owner[n] === q)), due = {}; for (const j of jobs) due[owner[j[0]]] = (due[owner[j[0]]] || 0) + 1; if (draft) jobs.sort((a, b) => MODEL[b[0]].rad - MODEL[a[0]].rad); else jobs.sort((a, b) => books.indexOf(owner[a[0]]) - books.indexOf(owner[b[0]]) || MODEL[b[0]].rad - MODEL[a[0]].rad); let left = jobs.length;
   for (let i = 0; i < Math.max(2, os.cpus().length - 2); i++) {
     const w = fork(__filename), next = () => { const j = jobs.shift(); if (j) w.send(j); else w.disconnect(); };
-    w.on('message', (r) => { r.px = Buffer.from(r.b, 'base64'); delete r.b; got[r.n].push(r); if (!--left) finish(); next(); }); next();
+    w.on('message', (r) => { r.px = Buffer.from(r.b, 'base64'); delete r.b; got[r.n].push(r); left--; if (draft) { if (!left) finish(); } else if (!--due[owner[r.n]]) save(owner[r.n]); next(); }); next();
   }
   function finish() {
     if (draft) { // left to right, top to bottom
       const W = 1500, all = names.flatMap((n) => got[n].sort((a, b) => a.p - b.p || a.d - b.d)); let x = 0, y = 0, row = 0; const at = all.map((r) => { if (x + r.w > W) { x = 0; y += row; row = 0; } const q = [x, y]; x += r.w; row = Math.max(row, r.h); return q; }), H = y + row, px = Buffer.alloc(W * H * 4);
       for (let i = 0; i < W * H; i++) px.set([112, 132, 78, 255], i * 4); all.forEach((r, k) => { for (let j = 0; j < r.h; j++) for (let i = 0; i < r.w; i++) { const s = (j * r.w + i) * 4, o = ((at[k][1] + j) * W + at[k][0] + i) * 4, a = r.px[s + 3] / 255; for (let e = 0; e < 3; e++) px[o + e] = px[o + e] * (1 - a) + r.px[s + e] * a; } });
-      fs.writeFileSync(path.join(__dirname, '../build/draft.png'), png(W, H, 6, px, 4)); console.log(names.join(' '), W + 'x' + H, ((Date.now() - t0) / 1000 | 0) + ' s'); return;
-    }
-    const dir = path.join(__dirname, '../www/pics'); fs.mkdirSync(dir, { recursive: true });
-    for (const race of RACES) {
-      const mine = names.filter((n) => owner[n] === race); if (!mine.length) continue; const file = path.join(dir, race + '.js'), old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.startsWith('K.PICS') && owner[l.match(/\["([^"]+)"\]/)[1]] === race && !mine.includes(l.match(/\["([^"]+)"\]/)[1])) : [];
-      fs.writeFileSync(file, ['// Made by tools/paint.js.', ...old, ...mine.map(pack)].join('\n') + '\n'); console.log(race, mine.length + ' things', (fs.statSync(file).size / 1024 | 0) + ' KB', ((Date.now() - t0) / 1000 | 0) + ' s');
+      fs.writeFileSync(path.join(__dirname, '../build/draft.png'), png(W, H, 6, px, 4)); console.log(names.join(' '), W + 'x' + H, ((Date.now() - t0) / 1000 | 0) + ' s');
     }
   }
-  // Cut away the empty edges of each picture and fit them together in rows.
-  function pack(n) {
-    const u = MODEL[n], fs_ = got[n].sort((a, b) => a.p - b.p || a.d - b.d); for (const r of fs_) { let x0 = r.w, x1 = 0, y0 = r.h, y1 = 0; for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) if (r.px[(y * r.w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } Object.assign(r, { x0, y0, cw: Math.max(1, x1 - x0 + 1), ch: Math.max(1, y1 - y0 + 1) }); }
+  function save(race) {
+    const dir = path.join(__dirname, '../www/pics'); fs.mkdirSync(dir, { recursive: true });
+      const mine = names.filter((n) => owner[n] === race && posesOf(MODEL[n])); if (!mine.length) return; const file = path.join(dir, race + '.js'), old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.startsWith('K.PICS') && owner[l.match(/\["([^"]+)"\]/)[1]] === race && !mine.includes(l.match(/\["([^"]+)"\]/)[1])) : [];
+      fs.writeFileSync(file, ['// Made by tools/paint.js.', ...old, ...mine.map((n) => { const u = MODEL[n]; return pack(n, got[n], { S: scale(u), n: dirsOf(u), poses: posesOf(u), act: u.act, top: u.top || Math.round(u.tall * 0.86) }); })].join('\n') + '\n'); console.log(race, mine.length + ' things', (fs.statSync(file).size / 1024 | 0) + ' KB', ((Date.now() - t0) / 1000 | 0) + ' s'); for (const n of mine) got[n] = null;
+  }
+}
+// Cut away the empty edges of each picture and fit them together in rows.
+function pack(n, list, u) {
+    const fs_ = list.sort((a, b) => a.p - b.p || a.d - b.d); for (const r of fs_) { let x0 = r.w, x1 = 0, y0 = r.h, y1 = 0; for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) if (r.px[(y * r.w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } Object.assign(r, { x0, y0, cw: Math.max(1, x1 - x0 + 1), ch: Math.max(1, y1 - y0 + 1) }); }
     const W = Math.max(...fs_.map((r) => r.cw + 1), Math.min(2048, Math.ceil(Math.sqrt(fs_.reduce((a, r) => a + (r.cw + 1) * (r.ch + 1), 0)) * 1.05))); let x = 0, y = 0, row = 0; for (const r of [...fs_].sort((a, b) => b.ch - a.ch)) { if (x + r.cw + 1 > W) { x = 0; y += row; row = 0; } r.X = x; r.Y = y; x += r.cw + 1; row = Math.max(row, r.ch + 1); }
     const H = y + row, px = Buffer.alloc(W * H * 4); for (const r of fs_) for (let j = 0; j < r.ch; j++) r.px.copy(px, ((r.Y + j) * W + r.X) * 4, ((r.y0 + j) * r.w + r.x0) * 4, ((r.y0 + j) * r.w + r.x0 + r.cw) * 4);
     const f = fs_.flatMap((r) => [r.X, r.Y, r.cw, r.ch, Math.round(r.ox - r.x0), Math.round(r.oy - r.y0)]);
-    return `K.PICS[${JSON.stringify(n)}] = { S: ${scale(u)}, n: ${dirsOf(u)}, poses: ${posesOf(u)}, top: ${u.top || Math.round(u.tall * 0.86)}, f: ${JSON.stringify(f)}, src: 'data:image/png;base64,${indexed(W, H, px).toString('base64')}' };`;
-  }
-}
-// 256 colours with see-through edges, chosen by splitting the busiest box of colours again and again.
+    return `K.PICS[${JSON.stringify(n)}] = { S: ${u.S}, n: ${u.n}, poses: ${u.poses}${u.act ? ', own: 1' : ''}, top: ${u.top}, f: ${JSON.stringify(f)}, src: 'data:image/png;base64,${indexed(W, H, px).toString('base64')}' };`;
+  }// 256 colours with see-through edges, chosen by splitting the busiest box of colours again and again.
 function indexed(W, H, px) {
   const pts = [], skip = Math.max(1, Math.round(px.length / 4 / 250000)); for (let i = 0; i < px.length; i += 4 * skip) if (px[i + 3] > 8) pts.push([px[i], px[i + 1], px[i + 2], px[i + 3]]);
   const size = (b) => { let w = 0, k = 0; for (let e = 0; e < 4; e++) { let lo = 255, hi = 0; for (const p of b) { if (p[e] < lo) lo = p[e]; if (p[e] > hi) hi = p[e]; } if (hi - lo > w) { w = hi - lo; k = e; } } return { b, k, v: w * Math.sqrt(b.length) }; }, boxes = [size(pts)];
