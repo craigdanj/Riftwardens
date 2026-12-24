@@ -13,7 +13,7 @@
     mote: minion({ name: 'Pebbler', race: 'lumen', hp: 330, r: 9, speed: 80, gold: 21, xp: 30, w: { dmg: 13, cd: 1.15, range: 0.5, fx: 'cut' } }),
     nipper: minion({ name: 'Twigling', race: 'mycel', living: true, hp: 270, r: 8, speed: 80, gold: 19, xp: 27, w: { dmg: 16, cd: 1, range: 0.5, fx: 'claw' } }),
     rigger: minion({ name: 'Fixbot', race: 'vanguard', hp: 215, r: 9, speed: 80, gold: 16, xp: 24, w: { dmg: 21, cd: 1.35, range: 4.4, fx: 'bolt', proj: 520 } }),
-    bastion: minion({ name: 'Siegebot', race: 'vanguard', turret: true, siege: true, hp: 680, armor: 20, r: 17, speed: 80, gold: 48, xp: 65, w: { dmg: 40, cd: 2, range: 6.2, fx: 'shell', proj: 560, vsBld: 1.8 } }),
+    bastion: minion({ name: 'Siegebot', race: 'vanguard', siege: true, hp: 680, armor: 20, r: 17, speed: 80, gold: 48, xp: 65, w: { dmg: 40, cd: 2, range: 6.2, fx: 'shell', proj: 560, vsBld: 1.8 } }),
     mite: minion({ name: 'Seedling', race: 'mycel', living: true, summon: true, hp: 190, r: 7.5, speed: 128, gold: 8, xp: 6, w: { dmg: 14, cd: 0.8, range: 0.5, fx: 'claw' } }),
   };
 
@@ -24,7 +24,7 @@
   // self is what the caster gets, ally what friends in the area get.
   K.HEROES = {
     grumble: {
-      name: 'Grumble', title: 'the Boulderfist', race: 'lumen', art: 'sentinel', role: 'Tank', about: 'A walking wall. Jumps on people and stands there.', r: 14, speed: 106,
+      name: 'Grumble', title: 'the Boulderfist', race: 'lumen', role: 'Tank', about: 'A walking wall. Jumps on people and stands there.', r: 14, speed: 106,
       hp: [700, 98], mp: [290, 34], ad: [58, 3.2], armor: [32, 4], ward: [28, 2.6], regen: [2.4, 0.3], mregen: [2.4, 0.2], w: { cd: 1.3, range: 0.9, fx: 'blade' },
       passive: { id: 'crust', name: 'Crust', desc: 'After 7 seconds without damage, a shield worth 10% of his health grows back.' },
       abilities: [
@@ -35,7 +35,7 @@
       build: ['boots', 'bark', 'cloak', 'heart', 'heart', 'crown'], first: 0,
     },
     runa: {
-      name: 'Runa', title: 'the Runecaster', race: 'lumen', art: 'lancer', role: 'Mage', about: 'Big spells from far away. Falls over if touched.', r: 13, speed: 101,
+      name: 'Runa', title: 'the Runecaster', race: 'lumen', role: 'Mage', about: 'Big spells from far away. Falls over if touched.', r: 13, speed: 101,
       hp: [510, 74], mp: [400, 52], ad: [47, 2.4], armor: [18, 3.2], ward: [26, 1.8], regen: [1.3, 0.15], mregen: [4.2, 0.45], w: { cd: 1.45, range: 5.2, fx: 'bolt', proj: 620 },
       passive: { id: 'echo', name: 'Echo', desc: 'After using an ability, her next attack deals extra magic damage.' },
       abilities: [
@@ -46,7 +46,7 @@
       build: ['rune', 'boots', 'crown', 'fan', 'crown', 'cloak'], first: 0,
     },
     shard: {
-      name: 'Shard', title: 'the Shardcat', race: 'lumen', art: 'reaver', role: 'Assassin', about: 'Pounces on the weak and is gone before dinner.', r: 13, speed: 114,
+      name: 'Shard', title: 'the Shardcat', race: 'lumen', role: 'Assassin', about: 'Pounces on the weak and is gone before dinner.', r: 13, speed: 114,
       hp: [560, 82], mp: [280, 34], ad: [60, 3.7], armor: [24, 3.6], ward: [26, 1.8], regen: [1.9, 0.22], mregen: [2.6, 0.25], w: { cd: 1.1, range: 0.9, fx: 'blade' },
       passive: { id: 'hunger', name: 'Hungry', desc: 'Attacks deal 20% more damage to anyone below half health.' },
       abilities: [
@@ -57,7 +57,7 @@
       build: ['stick', 'boots', 'thorn', 'hammer', 'gloves', 'hammer'], first: 0,
     },
     oak: {
-      name: 'Grandpa Oak', title: 'the Old Oak', race: 'mycel', living: true, art: 'mauler', role: 'Tank', about: 'Slow to anger, slower to forget. Brings the grandchildren.', r: 16, speed: 100,
+      name: 'Grandpa Oak', title: 'the Old Oak', race: 'mycel', living: true, role: 'Tank', about: 'Slow to anger, slower to forget. Brings the grandchildren.', r: 16, speed: 100,
       hp: [730, 102], mp: [300, 34], ad: [61, 3.3], armor: [30, 3.8], ward: [28, 2.6], regen: [2.6, 0.34], mregen: [2.5, 0.2], w: { cd: 1.45, range: 1, fx: 'claw' },
       passive: { id: 'sun', name: 'Sunbathing', desc: 'Heals 1.4% of his health every second after 5 seconds without damage.' },
       abilities: [
@@ -68,7 +68,7 @@
       build: ['boots', 'bark', 'heart', 'cloak', 'heart', 'hammer'], first: 0,
     },
     weaver: {
-      name: 'Weaver', title: 'the Vinespinner', race: 'mycel', living: true, art: 'webber', role: 'Control', about: 'Nobody leaves until she says so.', r: 14, speed: 102,
+      name: 'Weaver', title: 'the Vinespinner', race: 'mycel', living: true, role: 'Control', about: 'Nobody leaves until she says so.', r: 14, speed: 102,
       hp: [530, 76], mp: [370, 48], ad: [48, 2.5], armor: [20, 3.3], ward: [26, 1.9], regen: [1.5, 0.17], mregen: [4, 0.42], w: { cd: 1.4, range: 5, fx: 'web', proj: 520 },
       passive: { id: 'sticky', name: 'Sticky', desc: 'Her attacks slow whoever they hit by 20% for 1.2 seconds.' },
       abilities: [
@@ -79,7 +79,7 @@
       build: ['rune', 'boots', 'fan', 'crown', 'cloak', 'heart'], first: 0,
     },
     petal: {
-      name: 'Petal', title: 'the Sapspitter', race: 'mycel', living: true, art: 'spitter', role: 'Marksman', about: 'Pretty flower. Terrible manners.', r: 12, speed: 101,
+      name: 'Petal', title: 'the Sapspitter', race: 'mycel', living: true, role: 'Marksman', about: 'Pretty flower. Terrible manners.', r: 12, speed: 101,
       hp: [510, 76], mp: [290, 36], ad: [56, 3.5], armor: [20, 3.2], ward: [24, 1.6], regen: [1.4, 0.17], mregen: [2.8, 0.28], w: { cd: 1.2, range: 5.7, fx: 'spit', proj: 640 },
       passive: { id: 'splash', name: 'Splatter', desc: 'Every third attack splashes on to enemies around the target.' },
       abilities: [
@@ -90,7 +90,7 @@
       build: ['stick', 'boots', 'gloves', 'hammer', 'thorn', 'hammer'], first: 1,
     },
     slugger: {
-      name: 'Slugger', title: 'the Double Barrel', race: 'vanguard', art: 'breaker', role: 'Marksman', about: 'Two arms, both of them cannons. Cannot hold a cup.', r: 14, speed: 98,
+      name: 'Slugger', title: 'the Double Barrel', race: 'vanguard', role: 'Marksman', about: 'Two arms, both of them cannons. Cannot hold a cup.', r: 14, speed: 98,
       hp: [540, 78], mp: [280, 34], ad: [59, 3.5], armor: [23, 3.4], ward: [24, 1.6], regen: [1.5, 0.18], mregen: [2.6, 0.26], w: { cd: 1.35, range: 5.9, fx: 'slug', proj: 640 },
       passive: { id: 'wrecker', name: 'Wrecker', desc: 'Attacks deal 25% more damage to towers and other buildings.' },
       abilities: [
@@ -101,7 +101,7 @@
       build: ['stick', 'boots', 'hammer', 'gloves', 'hammer', 'thorn'], first: 0,
     },
     toasty: {
-      name: 'Toasty', title: 'the Toaster', race: 'vanguard', art: 'scorcher', role: 'Fighter', about: 'Two slots, four settings, all of them "burnt".', r: 14, speed: 106,
+      name: 'Toasty', title: 'the Toaster', race: 'vanguard', role: 'Fighter', about: 'Two slots, four settings, all of them "burnt".', r: 14, speed: 106,
       hp: [630, 90], mp: [330, 40], ad: [52, 2.8], armor: [28, 3.7], ward: [28, 2.3], regen: [2, 0.25], mregen: [3.2, 0.32], w: { cd: 1.15, range: 2.4, fx: 'flame' },
       passive: { id: 'burn', name: 'Crispy', desc: 'Attacks set the target on fire for 2 seconds.' },
       abilities: [
@@ -112,7 +112,7 @@
       build: ['rune', 'boots', 'heart', 'crown', 'bark', 'crown'], first: 0,
     },
     patch: {
-      name: 'Patch', title: 'the Patchbot', race: 'vanguard', art: 'medic', role: 'Support', about: 'Qualified in medicine and light plumbing.', r: 12, speed: 104,
+      name: 'Patch', title: 'the Patchbot', race: 'vanguard', role: 'Support', about: 'Qualified in medicine and light plumbing.', r: 12, speed: 104,
       hp: [540, 78], mp: [390, 50], ad: [46, 2.4], armor: [22, 3.3], ward: [28, 2], regen: [1.6, 0.18], mregen: [4.4, 0.46], w: { cd: 1.35, range: 4.8, fx: 'bolt', proj: 600 },
       passive: { id: 'care', name: 'Bedside Manner', desc: 'Friendly heroes near Patch slowly heal, even in a fight.' },
       abilities: [
@@ -123,7 +123,9 @@
       build: ['rune', 'boots', 'fan', 'cloak', 'heart', 'crown'], first: 0,
     },
   };
-  for (const [id, h] of Object.entries(K.HEROES)) { h.id = id; h.hero = true; h.sight = 9; h.tags = []; for (const a of h.abilities) if (a.stops === undefined) a.stops = 'any'; }
+  // Where the face is in each portrait: middle and size, as shares of its width.
+  const FACES = { grumble: [0.43, 0.27, 0.42], runa: [0.3, 0.22, 0.34], shard: [0.36, 0.47, 0.38], oak: [0.39, 0.43, 0.44], weaver: [0.377, 0.17, 0.36], petal: [0.33, 0.3, 0.58], slugger: [0.37, 0.2, 0.36], toasty: [0.355, 0.37, 0.5], patch: [0.3, 0.22, 0.42] };
+  for (const [id, h] of Object.entries(K.HEROES)) { h.face = FACES[id]; h.id = h.art = id; h.hero = true; h.sight = 9; h.tags = []; for (const a of h.abilities) if (a.stops === undefined) a.stops = 'any'; }
 
   // ---- bases ----
   // One set per race. Towers stand in rows: 0 is the outermost.

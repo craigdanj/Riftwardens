@@ -30,8 +30,8 @@ const moss=(x,y,z,a,b,c)=>{const d=ell(x,y,z,a,b,c);if(d<D+.1)U(d+(d<.4?(fbm(x*7
 // A wall of blocks, a hanging flag (faces +z), and an eye pair.
 const wall=(x,y,z,a,b,c,m=ROCK)=>{const d=box(x,y,z,a,b,c,.04);if(d<D){const i=floor(y/.3),g=min(abs(fr(y+.15,.3)),abs(fr(x+z+(i&1)*.27,.54)));U(d+max(0,.03-g)*.9,m);}};
 const flag=(x,y,z,w,h)=>{U(max(box(x,y+h,z+sin(x*9)*.015,w,h,.02,.01),-(y+h*2-abs(x)*.6)-.0),CLOTH);U(box(x,y,z,w+.06,.035,.05,.02),GOLD);U((abs(x)/.13+abs(y+h*.8)/.17+abs(z)/.06-1)*.05,GOLD);};
-let WK=0,AT=0;const MODEL=exports.MODEL={};
-const FILES=exports.FILES=['scenery','landmarks','buildings','heroes','minions'],OWNER=exports.OWNER={},own=(f)=>{for(const n in MODEL)OWNER[n]=OWNER[n]||f;}; // which file each thing is from
+let WK=0,WL=0,AT=0,AIR=0;const MODEL=exports.MODEL={};
+const FILES=exports.FILES=['scenery','landmarks','body','grumble','runa','shard','oak','weaver','petal','slugger','toasty','patch','minions'],OWNER=exports.OWNER={},own=(f)=>{for(const n in MODEL)OWNER[n]=OWNER[n]||f;}; // which file each thing is from
 eval(FILES.map(f=>[f,require('path').join(__dirname,'models',f+'.js')]).filter(([,p])=>require('fs').existsSync(p)).map(([f,p])=>require('fs').readFileSync(p,'utf8')+`\nown('${f}');`).join('\n')); // one scope, so they share helpers
 const hex=(s)=>[1,3,5].map(i=>(parseInt(s.slice(i,i+2),16)/255)**2.2),pal='#9a98ae #75718f #71893a #6ffff0 #2f86ff #a8622f #7a4425 #4a7e2c #74992f #fff3d6 #241622 #dc3022 #ff86b4 #2a68d8 #ecd9a8 #1c2a44 #74fff0 #ffbe22 #8f98a8 #f07a1c #000000 #e8a834 #2463f0 #f1ebdc #2b3358 #3fb4ff #ffc23a #6b6470 #ff7a1e #c878ff #cfc4ae #c9713a #6f9a3a #eef4f6 #d8b070 #17d6c0 #c9631f #dc9430 #a070e8 #3f7d4a #2b6e42 #1e5f55 #6c772a #9a9a8e #7d7f7c #8a6a52 #7d9236 #49b4ff #a87a48 #9a5f32'.split(' ').map(hex);
 const GLOWS=new Set([EYE,GLOW,RUNE,AMBER,LAVA,MAGIC]),SHINY=new Set([CRYS,ICE,WHITE,RED,GOLD,IVORY,NAVY,METAL,COPPER,YELLOW,PINK,TEAL]);
@@ -40,7 +40,11 @@ const norm=(v)=>{const l=hyp(...v)||1;return v.map(k=>k/l);},dot=(a,b)=>a[0]*b[0
 // size: map units per own unit. rad, tall: how far it reaches, in map units. gait 1 walks on two legs, 2 hovers, 0 moves by itself using WK (-1..1) and AT.
 // Poses 0 standing, 1 and 2 walking, 3 attacking.
 const POSE=[{t:0,l:0,s:0},{t:.2,l:.07,s:1},{t:-.2,l:.07,s:-1},{t:-.62,l:.24,s:.35}];
-function posed(u,pose){const g=u.f,p=POSE[pose]||POSE[0],G=u.gait||0,k=(u.size/18),lift=u.lift||0,h=(u.tall/u.size)/2.7;
+// Heroes and minions have eight: 0 standing, 1 to 4 walking, 5 drawing back, 6 striking, 7 in the air or casting.
+// WK: which leg is forward, WL: which one is off the ground, AT: -1 drawn back, 1 striking, AIR: 1 in the air. [lean, step forward, WK, WL, AT, AIR, lift]
+const GAIT=[[.02,0,0,0,0,0,0],[.09,0,1,0,0,0,0],[.09,0,0,1,0,0,.05],[.09,0,-1,0,0,0,0],[.09,0,0,-1,0,0,.05],[.16,-.06,-.5,0,-1,0,0],[-.3,.16,.8,0,1,0,0],[-.12,.05,.4,0,.3,1,.1]];
+function posed(u,pose){if(u.act)return(x,y,z)=>{const p=GAIT[pose]||GAIT[0],q=u.lean===undefined?1:u.lean;[,,WK,WL,AT,AIR]=p;y-=(u.lift||0)+p[6];const w=step(u.hip||.7,(u.hip||.7)+.9,y),a=(pose>0&&pose<5?-p[0]:p[0])*q*w;z-=p[1]*w;if(a){const c=cos(a),s=sin(a),h=u.hip||.7,Y=y-h,Z=z;z=Z*c+Y*s;y=h+Y*c-Z*s;}u.f(x,y,z,pose);};
+  const g=u.f,p=POSE[pose]||POSE[0],G=u.gait||0,k=(u.size/18),lift=u.lift||0,h=(u.tall/u.size)/2.7;
   if(!G)return(x,y,z)=>{WK=p.s;AT=pose===3?1:0;g(x,y-lift,z,pose);};
   return(x,y,z)=>{WK=p.s;AT=pose===3?1:0;y-=lift*(G===2&&pose===3?.6:1);z-=p.l*(G===2&&pose&&pose<3?2.2:1)*max(0,y-.4*h);const a=p.t*step(.6*h,1.35*h,y),c=cos(a),s=sin(a),X=x*c-z*s,Z=x*s+z*c;x=X;z=Z;
   if(G===1&&p.s&&y<.95*h){const q=clamp(x/.28,-1,1)*p.s,w=step(.95*h,.15*h,y);z-=q*.3*h*w;if(q>0)y-=q*.1*h*w;}g(x,y,z,pose);};}
@@ -52,7 +56,7 @@ const tone=(q,m,v)=>{const{obj,nor,ao,shadow,SUN,B,RI,UPV}=v;
     if((m===BARK||m===BARK2)&&noise(q[0]*16,q[1]*2.5,q[2]*16)<.3)c=c.map(v=>v*.66);if(m===CRYS||m===ICE||m===TEAL||m===YELLOW)c=c.map((v,i)=>v*.7+base[i]*(.5+.8*(1-nv)**2));if(glow)c=base.map(v=>v*(1.25+br*.5));return c;};
 // One picture: RGBA bytes, w x h, seen the way the game sees the world, with the model's origin at ox, oy. S pixels per map unit.
 exports.paint=function(name,dir,pose,S,SS=2){
-  const u=MODEL[name],R0=u.rad,T0=u.tall,air=u.air,low=u.low||0,[left,right,upw,dn]=u.wide||[R0+2,R0+(air||u.part?0:T0*.5)+2,R0*.577+T0*.8165+2,R0*.577+2+low*.8165],w=Math.ceil((left+right)*S),h=Math.ceil((upw+dn)*S),W=w*SS,H=h*SS,th=(u.fix?4:dir)/16*TAU-Math.PI/4,sp=u.front||.57735,cp=sqrt(1-sp*sp),B=u.front?[0,sp,cp]:u.fix?[sp,sp,sp]:[sin(th)*cp,sp,cos(th)*cp],F=B.map(v=>-v),RI=u.front?[1,0,0]:u.fix?[.70711,0,-.70711]:norm(cross([0,1,0],B)),UPV=u.front?[0,cp,-sp]:u.fix?[-.40825,.8165,-.40825]:cross(B,RI),TO=u.front?[0,0,1]:u.fix?[.70711,0,.70711]:[sin(th),0,cos(th)];
+  const u=MODEL[name],R0=u.rad,T0=u.tall,air=u.air,low=u.low||0,[left,right,upw,dn]=u.wide||[R0+2,R0+(air||u.part?0:T0*.5)+2,R0*.577+T0*.8165+2,R0*.577+2+low*.8165],w=Math.ceil((left+right)*S),h=Math.ceil((upw+dn)*S),W=w*SS,H=h*SS,th=(u.fix?4:dir)/16*TAU-Math.PI/4,sp=u.front||u.view||.57735,cp=sqrt(1-sp*sp),B=u.front?[0,sp,cp]:u.fix?[sp,sp,sp]:[sin(th)*cp,sp,cos(th)*cp],F=B.map(v=>-v),RI=u.front?[1,0,0]:u.fix?[.70711,0,-.70711]:norm(cross([0,1,0],B)),UPV=u.front?[0,cp,-sp]:u.fix?[-.40825,.8165,-.40825]:cross(B,RI),TO=u.front?[0,0,1]:u.fix?[.70711,0,.70711]:[sin(th),0,cos(th)];
   const FAR=u.front?6:(R0+T0+low)/u.size*1.3+1,floorY=air||u.part?-1e9:0,SUN=norm([0,1,2].map(i=>RI[i]*-.566+TO[i]*.3+(i===1?.8:0))),ch=posed(u,pose),obj=(x,y,z)=>{D=1e9;ch(x,y,z);return D;},map=(x,y,z)=>min(obj(x,y,z),y-floorY),reach=T0/u.size*1.3+.5;
   const shadow=(p,k)=>{let r=1;for(let t=.05,i=0;i<40&&t<reach;i++){const d=obj(p[0]+SUN[0]*t,p[1]+SUN[1]*t,p[2]+SUN[2]*t);if(d<.003)return 0;r=min(r,k*d/t);t+=clamp(d*.85,.03,.5);}return clamp(r);};
   const nor=(x,y,z,e=.01)=>norm([obj(x+e,y,z)-obj(x-e,y,z),obj(x,y+e,z)-obj(x,y-e,z),obj(x,y,z+e)-obj(x,y,z-e)]),ao=(p,N)=>{let o=0,s=1;for(let i=1;i<=3;i++){const h=.09*i;o+=(h-max(map(p[0]+N[0]*h,p[1]+N[1]*h,p[2]+N[2]*h),0))*s;s*=.7;}return clamp(1-o*2);};
