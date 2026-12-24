@@ -1,7 +1,7 @@
 // Draws the match. The ground is one big painting, cut into squares. Everything with height is a picture that stands on it,
 // drawn from the back to the front. Spells and rings on the ground are drawn flat and tilted by the canvas.
 (function (K) {
-  const T = K.TILE, N = K.N, W = N * T, TAU = Math.PI * 2, hyp = Math.hypot, I = K.ISO, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
+  const T = K.TILE, N = K.N, W = N * T, TAU = Math.PI * 2, hyp = Math.hypot, I = K.ISO, OUT = 14, F = N + 2 * OUT, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
   const SIDE = ['#4f9bff', '#ff5a5f'], SOFT = ['90,170,255', '255,96,96'];
   // How each kind of magic looks: colours from bright to deep, and what flies about.
   const LOOK = {
@@ -17,7 +17,7 @@
   const glows = new Map(), glow = (c) => { let q = glows.get(c); if (!q) { q = K.canvas(64, 64); const g = q.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, rgba(c, 1)); r.addColorStop(0.35, rgba(c, 0.55)); r.addColorStop(1, rgba(c, 0)); g.fillStyle = r; g.fillRect(0, 0, 64, 64); glows.set(c, q); } return q; };
 
   K.Renderer = class {
-    constructor(cv) { this.cv = cv; this.g = cv.getContext('2d', { alpha: false }); this.cam = { x: 0, y: 0, z: 1.2 }; this.shake = 0; this.t = 0; this.squares = new Map(); this.fogC = K.canvas(N, N); this.fogG = this.fogC.getContext('2d'); this.fogI = this.fogG.createImageData(N, N); this.resize(); }
+    constructor(cv) { this.cv = cv; this.g = cv.getContext('2d', { alpha: false }); this.cam = { x: 0, y: 0, z: 1.2 }; this.shake = 0; this.t = 0; this.squares = new Map(); this.fogC = K.canvas(F, F); this.fogG = this.fogC.getContext('2d'); this.fogI = this.fogG.createImageData(F, F); this.resize(); }
     resize() { this.dpr = Math.min(2, window.devicePixelRatio || 1); this.w = window.innerWidth; this.h = window.innerHeight; this.cv.width = Math.round(this.w * this.dpr); this.cv.height = Math.round(this.h * this.dpr); this.base = clamp(Math.min(this.w / 820, this.h / 430), 0.8, 2.1); this.vig = null; }
     load(sim, side = 0) { this.sim = sim; this.side = side; this.props = K.scatter(sim.map); for (const p of this.props) { p.X = I.x(p.x, p.y); p.Y = I.y(p.x, p.y); p.d = p.x + p.y; p.a = 1; } this.parts = []; this.fx = []; this.words = []; this.marks = []; this.fogA = new Float32Array(N * N).fill(1); this.see = new Map(); }
 
@@ -164,8 +164,11 @@
       g.globalAlpha = 1; this.parts = this.parts.filter((p) => p.t < p.life);
     }
     fog(dt) {
-      const vis = this.sim.players[this.side].vis, a = this.fogA, d = this.fogI.data, k = Math.min(1, dt * 5); for (let i = 0; i < N * N; i++) { a[i] += ((vis[i] ? 0 : 1) - a[i]) * k; const o = i * 4; d[o] = 10; d[o + 1] = 20; d[o + 2] = 36; d[o + 3] = a[i] * 118; } this.fogG.putImageData(this.fogI, 0, 0);
-      this.flat((g) => { g.imageSmoothingEnabled = true; g.drawImage(this.fogC, 0, 0, W, W); });
+      // past the edge of the map the woods sink into the dark
+      const vis = this.sim.players[this.side].vis, a = this.fogA, d = this.fogI.data, k = Math.min(1, dt * 5); for (let y = 0; y < F; y++) for (let x = 0; x < F; x++) {
+        const o = (y * F + x) * 4, p = x - OUT, q = y - OUT, far = Math.max(-p, -q, p - N + 1, q - N + 1), e = clamp(q, 0, N - 1) * N + clamp(p, 0, N - 1); if (far <= 0) a[e] += ((vis[e] ? 0 : 1) - a[e]) * k; d[o] = 10; d[o + 1] = 19; d[o + 2] = 30; d[o + 3] = far <= 0 ? a[e] * 112 : mix(a[e] * 112, 250, clamp(far / 8.5));
+      } this.fogG.putImageData(this.fogI, 0, 0);
+      this.flat((g) => { g.imageSmoothingEnabled = true; g.drawImage(this.fogC, -OUT * T, -OUT * T, F * T, F * T); });
     }
     // Health and names over everything's head.
     bar(o, me) {
