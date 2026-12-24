@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Lanebreakers</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="load">
+<canvas id="view"></canvas>
+
+<div id="hud">
+  <div id="map"><canvas id="mini"></canvas></div>
+  <button id="shopb"><img alt="" id="coin"><b id="gold">0</b><span>Shop</span></button>
+  <div id="top"><div class="team" id="ours"></div><div id="score"><b id="k0" aria-label="Your side's takedowns">0</b><span id="clock">0:00</span><b id="k1" aria-label="Their takedowns">0</b></div><div class="team" id="theirs"></div></div>
+  <div id="news"><div id="tip" hidden></div><div id="feed" aria-live="polite"></div></div>
+  <div id="corner"><button id="scoreb" aria-label="Scoreboard"><i></i><i></i><i></i></button><button id="pauseb" aria-label="Pause"></button></div>
+  <div id="dead" hidden><b>Back in <span id="back">0</span></b><small>A good moment to visit the shop</small></div>
+  <div id="me"><div id="face"><span id="lvl">1</span></div><div id="bars"><div class="bar hp"><i></i><u></u><span></span></div><div class="bar mp"><i></i><span></span></div><div id="bag"></div></div></div>
+  <div id="stick" hidden><i></i></div>
+  <button id="atk" aria-label="Attack"></button>
+  <div class="ab" id="ab0"></div><div class="ab" id="ab1"></div><div class="ab" id="ab2"></div>
+  <button id="recall" aria-label="Go home"></button>
+  <div id="cancel" hidden>Let go here to cancel</div>
+</div>
+
+<section id="shop" class="sheet"><div class="card"><header><h2>Shop</h2><p id="shopn"></p><b id="gold2"></b><button class="x" aria-label="Close"></button></header><div id="wares"></div><footer id="mine"></footer></div></section>
+<section id="board" class="sheet"><div class="card"><header><h2>Scoreboard</h2><button class="x" aria-label="Close"></button></header><div class="table"></div></div></section>
+<section id="pause" class="sheet"><div class="card"><header><h2>Paused</h2></header><div id="skills"></div><label>Volume <input id="vol" type="range" min="0" max="1" step="0.05"></label><div class="btns"><button id="resume" class="go">Resume</button><button id="quit">Leave the match</button></div></div></section>
+<section id="end" class="sheet"><div class="card"><img id="banner" alt=""><p id="endn"></p><div class="table"></div><div class="btns"><button id="again" class="go">Play again</button><button id="tomenu">Choose a hero</button></div></div></section>
+
+<section id="menu">
+  <div id="left"><h1>Lanebreakers</h1><div id="heroes" role="radiogroup" aria-label="Hero"></div></div>
+  <div id="stage"><img id="big" alt=""></div>
+  <div id="right"><div id="who"></div><div id="kit"></div><div id="opts"><div id="sizes" role="radiogroup" aria-label="Match size"></div><div id="levels" role="radiogroup" aria-label="Difficulty"></div></div><button id="play" class="go">Play</button></div>
+</section>
+<section id="load"><h1>Lanebreakers</h1><p id="loadt">Waking the woods</p><div id="loadb" role="progressbar" aria-label="Loading"><i></i></div></section>
+
+<script src="js/data.js"></script><script src="js/map.js"></script><script src="js/scenery.js"></script><script src="js/nav.js"></script><script src="js/sim.js"></script><script src="js/bots.js"></script>
+<script src="js/iso.js"></script><script src="js/art.js"></script><script src="js/icons.js"></script><script src="land/land.js"></script><script src="js/render.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script><script src="js/ui.js"></script>
+</body>
+</html>

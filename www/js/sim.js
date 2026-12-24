@@ -83,10 +83,10 @@
         case 'cast': return this.cast(h, c.i, c.x, c.y, c.aimed);
         case 'rank': if (!this.canRank(h, c.i)) return false; h.ranks[c.i]++; h.pts--; this.ev('rank', { id, i: c.i }); return true;
         case 'buy': {
-          const d = K.ITEMS[c.item]; if (!d || h.gold < d.cost || h.items.length >= K.SLOTS || (d.one && h.items.includes(c.item))) return false;
+          const d = K.ITEMS[c.item]; if (!d || !(h.dead || this.atHome(h)) || h.gold < d.cost || h.items.length >= K.SLOTS || (d.one && h.items.includes(c.item))) return false;
           h.gold -= d.cost; h.items.push(c.item); this.calc(h); this.ev('buy', { id, item: c.item }); return true;
         }
-        case 'sell': { const it = h.items[c.i]; if (!it) return false; h.items.splice(c.i, 1); h.gold += Math.round(K.ITEMS[it].cost * 0.6); this.calc(h); h.hp = Math.min(h.hp, h.max); h.mp = Math.min(h.mp, h.mpMax); return true; }
+        case 'sell': { const it = h.items[c.i]; if (!it || !(h.dead || this.atHome(h))) return false; h.items.splice(c.i, 1); h.gold += Math.round(K.ITEMS[it].cost * 0.6); this.calc(h); h.hp = Math.min(h.hp, h.max); h.mp = Math.min(h.mp, h.mpMax); return true; }
         case 'recall': if (h.dead || h.stunT > 0 || h.dash) return false; if (h.recall > 0) { h.recall = 0; return true; } h.way = h.order = null; h.atk = false; h.target = 0; h.recall = RECALL; this.ev('recall', { id, x: h.x, y: h.y }); return true;
       }
       return false;

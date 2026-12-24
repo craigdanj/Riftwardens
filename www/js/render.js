@@ -18,7 +18,7 @@
 
   K.Renderer = class {
     constructor(cv) { this.cv = cv; this.g = cv.getContext('2d', { alpha: false }); this.cam = { x: 0, y: 0, z: 1.2 }; this.shake = 0; this.t = 0; this.squares = new Map(); this.fogC = K.canvas(F, F); this.fogG = this.fogC.getContext('2d'); this.fogI = this.fogG.createImageData(F, F); this.resize(); }
-    resize() { this.dpr = Math.min(2, window.devicePixelRatio || 1); this.w = window.innerWidth; this.h = window.innerHeight; this.cv.width = Math.round(this.w * this.dpr); this.cv.height = Math.round(this.h * this.dpr); this.base = clamp(Math.min(this.w / 820, this.h / 430), 0.8, 2.1); this.vig = null; }
+    resize() { this.dpr = Math.min(2, window.devicePixelRatio || 1); this.w = window.innerWidth; this.h = window.innerHeight; this.cv.width = Math.round(this.w * this.dpr); this.cv.height = Math.round(this.h * this.dpr); this.base = clamp(Math.min(this.w / 740, this.h / 375), 0.8, 2.2); this.vig = null; }
     load(sim, side = 0) { this.sim = sim; this.side = side; this.props = K.scatter(sim.map); for (const p of this.props) { p.X = I.x(p.x, p.y); p.Y = I.y(p.x, p.y); p.d = p.x + p.y; p.a = 1; } this.parts = []; this.fx = []; this.words = []; this.marks = []; this.fogA = new Float32Array(N * N).fill(1); this.see = new Map(); }
 
     // ---- camera ----
