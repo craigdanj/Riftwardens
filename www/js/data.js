@@ -25,10 +25,10 @@
   K.HEROES = {
     grumble: {
       name: 'Grumble', title: 'the Boulderfist', race: 'lumen', role: 'Tank', about: 'A walking wall. Jumps on people and stands there.', r: 14, speed: 106,
-      hp: [700, 98], mp: [290, 34], ad: [58, 3.2], armor: [32, 4], ward: [28, 2.6], regen: [2.4, 0.3], mregen: [2.4, 0.2], w: { cd: 1.3, range: 0.9, fx: 'blade' },
+      hp: [710, 102], mp: [300, 36], ad: [62, 4], armor: [32, 4], ward: [28, 2.6], regen: [2.4, 0.3], mregen: [2.4, 0.2], w: { cd: 1.3, range: 0.9, fx: 'blade' },
       passive: { id: 'crust', name: 'Crust', desc: 'After 7 seconds without damage, a shield worth 10% of his health grows back.' },
       abilities: [
-        { name: 'Ground Slam', icon: 'slam', kind: 'nova', radius: 3, cd: [8, -0.5], cost: [45, 4], hit: { dmg: [70, 38], ap: 0.6, type: 'magic', slow: [0.4, 1.5] }, fx: 'rock', desc: 'Pounds the ground, hurting and slowing everyone around him.' },
+        { name: 'Ground Slam', icon: 'slam', kind: 'nova', radius: 3, cd: [8, -0.5], cost: [45, 4], hit: { dmg: [80, 44], ap: 0.6, type: 'magic', slow: [0.4, 1.5] }, fx: 'rock', desc: 'Pounds the ground, hurting and slowing everyone around him.' },
         { name: 'Thick Skin', icon: 'shield', kind: 'self', cd: [14, -0.8], cost: [50, 4], self: { sh: [85, 45], shHp: 0.08, dur: 4, haste: 0.2 }, desc: 'A shield for 4 seconds, and he walks faster while it lasts.' },
         { name: 'Rockslide', icon: 'leap', kind: 'dash', range: 7, radius: 3, v: 560, cd: [75, -15], cost: [100, 0], hit: { dmg: [170, 130], ap: 0.7, type: 'magic', stun: 1.1 }, fx: 'rock', shake: 7, desc: 'Leaps a long way and lands on everyone, stunning them.' },
       ],
@@ -36,10 +36,10 @@
     },
     runa: {
       name: 'Runa', title: 'the Runecaster', race: 'lumen', role: 'Mage', about: 'Big spells from far away. Falls over if touched.', r: 13, speed: 101,
-      hp: [510, 74], mp: [400, 52], ad: [47, 2.4], armor: [18, 3.2], ward: [26, 1.8], regen: [1.3, 0.15], mregen: [4.2, 0.45], w: { cd: 1.45, range: 5.2, fx: 'bolt', proj: 620 },
+      hp: [525, 77], mp: [410, 54], ad: [50, 2.6], armor: [18, 3.2], ward: [26, 1.8], regen: [1.3, 0.15], mregen: [4.2, 0.45], w: { cd: 1.45, range: 5.2, fx: 'bolt', proj: 620 },
       passive: { id: 'echo', name: 'Echo', desc: 'After using an ability, her next attack deals extra magic damage.' },
       abilities: [
-        { name: 'Rune Bolt', icon: 'bolt', kind: 'line', range: 8, width: 0.55, v: 640, cd: [5.5, -0.4], cost: [50, 5], hit: { dmg: [80, 42], ap: 0.75, type: 'magic' }, fx: 'rune', desc: 'A fast bolt that hits the first enemy in its way.' },
+        { name: 'Rune Bolt', icon: 'bolt', kind: 'line', range: 8, width: 0.55, v: 640, cd: [5, -0.4], cost: [46, 4], hit: { dmg: [86, 44], ap: 0.8, type: 'magic' }, fx: 'rune', desc: 'A fast bolt that hits the first enemy in its way.' },
         { name: 'Stone Step', icon: 'step', kind: 'blink', range: 5, cd: [18, -1.6], cost: [60, 0], self: { haste: 0.25, dur: 1.5 }, desc: 'Steps through stone to a nearby spot, even past trees.' },
         { name: 'Runestorm', icon: 'storm', kind: 'zone', range: 8.5, radius: 3.1, delay: 0.75, cd: [75, -15], cost: [100, 0], hit: { dmg: [230, 150], ap: 0.9, type: 'magic', stun: 0.6 }, fx: 'storm', shake: 6, desc: 'After a moment, runes erupt from the ground and stun everyone in the circle.' },
       ],
@@ -47,10 +47,10 @@
     },
     shard: {
       name: 'Shard', title: 'the Shardcat', race: 'lumen', role: 'Assassin', about: 'Pounces on the weak and is gone before dinner.', r: 13, speed: 114,
-      hp: [560, 82], mp: [280, 34], ad: [60, 3.7], armor: [24, 3.6], ward: [26, 1.8], regen: [1.9, 0.22], mregen: [2.6, 0.25], w: { cd: 1.1, range: 0.9, fx: 'blade' },
+      hp: [610, 90], mp: [300, 36], ad: [62, 4], armor: [28, 3.8], ward: [26, 1.8], regen: [1.9, 0.22], mregen: [2.6, 0.25], w: { cd: 1.1, range: 0.9, fx: 'blade' },
       passive: { id: 'hunger', name: 'Hungry', desc: 'Attacks deal 20% more damage to anyone below half health.' },
       abilities: [
-        { name: 'Pounce', icon: 'leap', kind: 'dash', range: 5.5, radius: 1.5, v: 780, cd: [9, -0.7], cost: [40, 3], hit: { dmg: [60, 32], ad: 0.7, type: 'phys' }, fx: 'shard', desc: 'Leaps to a spot and scratches everyone there.' },
+        { name: 'Pounce', icon: 'leap', kind: 'dash', range: 5.5, radius: 1.5, v: 780, cd: [8.5, -0.7], cost: [36, 3], hit: { dmg: [68, 36], ad: 0.7, type: 'phys' }, fx: 'shard', desc: 'Leaps to a spot and scratches everyone there.' },
         { name: 'Crystal Claws', icon: 'claws', kind: 'self', cd: [13, -0.8], cost: [45, 0], self: { aspd: 0.5, leech: 0.2, dur: 4 }, desc: 'Attacks 50% faster and heals from it for 4 seconds.' },
         { name: 'Shatter', icon: 'shatter', kind: 'dash', range: 6.5, radius: 1.7, v: 900, cd: [62, -14], cost: [90, 0], hit: { dmg: [140, 95], ad: 0.9, type: 'phys', missing: 0.22 }, fx: 'shard', shake: 4, desc: 'A finishing leap. The more hurt its victims are, the harder it hits.' },
       ],
@@ -58,7 +58,7 @@
     },
     oak: {
       name: 'Grandpa Oak', title: 'the Old Oak', race: 'mycel', living: true, role: 'Tank', about: 'Slow to anger, slower to forget. Brings the grandchildren.', r: 16, speed: 100,
-      hp: [730, 102], mp: [300, 34], ad: [61, 3.3], armor: [30, 3.8], ward: [28, 2.6], regen: [2.6, 0.34], mregen: [2.5, 0.2], w: { cd: 1.45, range: 1, fx: 'claw' },
+      hp: [730, 102], mp: [300, 34], ad: [63, 3.8], armor: [31, 3.9], ward: [28, 2.6], regen: [2.6, 0.34], mregen: [2.5, 0.2], w: { cd: 1.45, range: 1, fx: 'claw' },
       passive: { id: 'sun', name: 'Sunbathing', desc: 'Heals 1.4% of his health every second after 5 seconds without damage.' },
       abilities: [
         { name: 'Grasping Roots', icon: 'roots', kind: 'line', range: 7.5, width: 0.7, v: 480, cd: [10.5, -0.6], cost: [50, 4], hit: { dmg: [65, 34], ap: 0.5, type: 'magic', root: 1.3 }, fx: 'root', desc: 'Roots race along the ground and hold the first enemy they reach.' },
@@ -69,10 +69,10 @@
     },
     weaver: {
       name: 'Weaver', title: 'the Vinespinner', race: 'mycel', living: true, role: 'Control', about: 'Nobody leaves until she says so.', r: 14, speed: 102,
-      hp: [530, 76], mp: [370, 48], ad: [48, 2.5], armor: [20, 3.3], ward: [26, 1.9], regen: [1.5, 0.17], mregen: [4, 0.42], w: { cd: 1.4, range: 5, fx: 'web', proj: 520 },
+      hp: [515, 73], mp: [350, 44], ad: [46, 2.3], armor: [20, 3.3], ward: [26, 1.9], regen: [1.5, 0.17], mregen: [4, 0.42], w: { cd: 1.4, range: 5, fx: 'web', proj: 520 },
       passive: { id: 'sticky', name: 'Sticky', desc: 'Her attacks slow whoever they hit by 20% for 1.2 seconds.' },
       abilities: [
-        { name: 'Web Shot', icon: 'web', kind: 'zone', range: 7.5, radius: 2, delay: 0.45, cd: [8, -0.5], cost: [50, 5], hit: { dmg: [72, 37], ap: 0.6, type: 'magic', slow: [0.5, 2] }, fx: 'web', desc: 'A sticky web that hurts and slows everyone it lands on.' },
+        { name: 'Web Shot', icon: 'web', kind: 'zone', range: 7.5, radius: 2, delay: 0.45, cd: [8.5, -0.5], cost: [58, 6], hit: { dmg: [62, 32], ap: 0.55, type: 'magic', slow: [0.45, 2] }, fx: 'web', desc: 'A sticky web that hurts and slows everyone it lands on.' },
         { name: 'Cocoon', icon: 'cocoon', kind: 'ally', range: 7, cd: [11, -0.6], cost: [55, 5], ally: { sh: [75, 42], ap: 0.6, dur: 4, haste: 0.2 }, desc: 'Wraps the most hurt hero nearby, or herself, in a shield for 4 seconds.' },
         { name: 'The Great Web', icon: 'greatweb', kind: 'zone', range: 8, radius: 3.6, delay: 0.7, cd: [82, -14], cost: [100, 0], hit: { dmg: [160, 110], ap: 0.7, type: 'magic', root: 1.8 }, fx: 'web', shake: 3, desc: 'An enormous web that holds everyone inside in place.' },
       ],
@@ -80,11 +80,11 @@
     },
     petal: {
       name: 'Petal', title: 'the Sapspitter', race: 'mycel', living: true, role: 'Marksman', about: 'Pretty flower. Terrible manners.', r: 12, speed: 101,
-      hp: [510, 76], mp: [290, 36], ad: [56, 3.5], armor: [20, 3.2], ward: [24, 1.6], regen: [1.4, 0.17], mregen: [2.8, 0.28], w: { cd: 1.2, range: 5.7, fx: 'spit', proj: 640 },
+      hp: [500, 74], mp: [290, 36], ad: [55, 3.4], armor: [20, 3.2], ward: [24, 1.6], regen: [1.4, 0.17], mregen: [2.8, 0.28], w: { cd: 1.2, range: 5.7, fx: 'spit', proj: 640 },
       passive: { id: 'splash', name: 'Splatter', desc: 'Every third attack splashes on to enemies around the target.' },
       abilities: [
         { name: 'Sticky Sap', icon: 'sap', kind: 'line', range: 7.5, width: 0.6, v: 600, cd: [8.5, -0.5], cost: [45, 4], hit: { dmg: [65, 34], ad: 0.6, type: 'phys', slow: [0.4, 1.8] }, fx: 'sap', desc: 'A gob of sap that hurts and slows the first enemy it hits.' },
-        { name: 'Full Bloom', icon: 'bloom', kind: 'self', cd: [16, -0.9], cost: [50, 0], self: { aspd: [0.4, 0.07], haste: 0.15, dur: 5 }, desc: 'Attacks much faster and walks a little faster for 5 seconds.' },
+        { name: 'Full Bloom', icon: 'bloom', kind: 'self', cd: [16, -0.9], cost: [50, 0], self: { aspd: [0.34, 0.06], haste: 0.15, dur: 5 }, desc: 'Attacks much faster and walks a little faster for 5 seconds.' },
         { name: 'Sap Rain', icon: 'rain', kind: 'zone', range: 8, radius: 3.3, delay: 0.4, dur: 3, every: 0.5, cd: [75, -14], cost: [100, 0], hit: { dmg: [40, 24], ad: 0.28, type: 'phys', slow: [0.3, 0.7] }, fx: 'sap', desc: 'Sap pours down on an area for 3 seconds.' },
       ],
       build: ['stick', 'boots', 'gloves', 'hammer', 'thorn', 'hammer'], first: 1,
@@ -102,7 +102,7 @@
     },
     toasty: {
       name: 'Toasty', title: 'the Toaster', race: 'vanguard', role: 'Fighter', about: 'Two slots, four settings, all of them "burnt".', r: 14, speed: 106,
-      hp: [630, 90], mp: [330, 40], ad: [52, 2.8], armor: [28, 3.7], ward: [28, 2.3], regen: [2, 0.25], mregen: [3.2, 0.32], w: { cd: 1.15, range: 2.4, fx: 'flame' },
+      hp: [630, 90], mp: [330, 40], ad: [50, 2.6], armor: [27, 3.6], ward: [28, 2.3], regen: [2, 0.25], mregen: [3.2, 0.32], w: { cd: 1.15, range: 2.4, fx: 'flame' },
       passive: { id: 'burn', name: 'Crispy', desc: 'Attacks set the target on fire for 2 seconds.' },
       abilities: [
         { name: 'Hot Toast', icon: 'toast', kind: 'zone', range: 6.5, radius: 1.7, delay: 0.5, cd: [6.5, -0.4], cost: [45, 4], hit: { dmg: [68, 36], ap: 0.65, type: 'magic', burn: [12, 2] }, fx: 'toast', desc: 'Pops two slices high in the air. They come down on fire.' },
@@ -113,7 +113,7 @@
     },
     patch: {
       name: 'Patch', title: 'the Patchbot', race: 'vanguard', role: 'Support', about: 'Qualified in medicine and light plumbing.', r: 12, speed: 104,
-      hp: [540, 78], mp: [390, 50], ad: [46, 2.4], armor: [22, 3.3], ward: [28, 2], regen: [1.6, 0.18], mregen: [4.4, 0.46], w: { cd: 1.35, range: 4.8, fx: 'bolt', proj: 600 },
+      hp: [560, 82], mp: [390, 50], ad: [49, 2.7], armor: [24, 3.4], ward: [28, 2], regen: [1.6, 0.18], mregen: [4.4, 0.46], w: { cd: 1.35, range: 4.8, fx: 'bolt', proj: 600 },
       passive: { id: 'care', name: 'Bedside Manner', desc: 'Friendly heroes near Patch slowly heal, even in a fight.' },
       abilities: [
         { name: 'Zap Paddles', icon: 'paddles', kind: 'line', range: 6.8, width: 0.6, v: 620, cd: [9.5, -0.5], cost: [50, 5], hit: { dmg: [68, 36], ap: 0.6, type: 'magic', stun: 0.8 }, fx: 'zap', desc: 'Clear! A shock that stuns the first enemy it hits.' },
@@ -168,6 +168,6 @@
   K.LEVELS = {
     easy: { name: 'Easygoing', think: 0.7, aim: 1.5, skill: 0.35, nerve: 0.75, last: 0.2, gold: 0.8, note: 'Slow to react and often misses.' },
     normal: { name: 'Fair Fight', think: 0.4, aim: 0.75, skill: 0.7, nerve: 1, last: 0.6, gold: 1, note: 'Knows the game. Plays by the same rules as you.' },
-    hard: { name: 'Merciless', think: 0.2, aim: 0.3, skill: 1, nerve: 1.15, last: 0.95, gold: 1.12, note: 'Quick, accurate, and earns 12% more gold.' },
+    hard: { name: 'Merciless', think: 0.2, aim: 0.25, skill: 1, nerve: 0.95, last: 0.6, gold: 1.25, note: 'Quick, accurate, and earns a quarter more gold.' },
   };
 })(globalThis.K = globalThis.K || {});
