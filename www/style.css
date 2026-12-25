@@ -81,3 +81,7 @@ body[data-screen=load] #load { display: grid; } #load { place-content: center; j
 /* End screen: the buttons stay in sight however many heroes played. */
 #end .card { padding: calc(var(--u) * 8) calc(var(--u) * 16) 0; } #banner { width: calc(var(--u) * 232); margin-top: 0; } #endn { margin-bottom: calc(var(--u) * 4); } .row { grid-template-columns: calc(var(--u) * 28) 1.500fr .5fr 1.400fr .7fr .7fr 2fr; } #end .row { padding-block: calc(var(--u) * 1.500); } #end .row .mug { width: calc(var(--u) * 23); height: calc(var(--u) * 23); }
 #end .btns { position: sticky; bottom: 0; margin: calc(var(--u) * 6) calc(var(--u) * -16) 0; padding: calc(var(--u) * 7) 0 calc(var(--u) * 10); background: linear-gradient(transparent, #0f212d 30%); }
+/* Sixteen heroes, four in a row. */
+.elf { --c1: #6fcdb4; --c2: #1d4a4c; } .wild { --c1: #d98a62; --c2: #55231c; } .dwarf { --c1: #b9b4c4; --c2: #423c52; } .light { --c1: #f2dc90; --c2: #7a531f; } .shadow { --c1: #9a80cc; --c2: #2a1c44; } .plague { --c1: #b4cc66; --c2: #3a4a18; }
+#heroes { grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 5); } .hero { height: calc(var(--u) * 76); max-height: 20.500vh; border-radius: calc(var(--u) * 8); } .hero span { font-size: calc(var(--u) * 10); padding-top: calc(var(--u) * 7); white-space: nowrap; }
+.hero span { letter-spacing: -.02em; } .hero[data-id=oak] span { font-size: calc(var(--u) * 9); }
