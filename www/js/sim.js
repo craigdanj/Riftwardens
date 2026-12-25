@@ -101,11 +101,15 @@
       if (a.ally) { const s = a.ally, p = (s.ap || 0) * h.st.ap; v.ally = { ...s, sh: s.sh ? at(s.sh, n) + p : 0, heal: s.heal ? at(s.heal, n) + p : 0 }; }
       if (a.count) v.count = at(a.count, n); return v;
     }
-    // Abilities are for heroes and helpers. True when this one would only be thrown at a building.
+    // Abilities can't be fired at buildings, except helpers that are called up to fight them. True when a building is what this
+    // would hit, and no enemy hero or helper in sight is in its way. Leaps and long shots are refused only when pointed right at one.
     atWall(h, a, dir, tx, ty, aimed) {
-      if (!a.hit || a.follow || a.kind === 'dash' || (a.stops === 'hero' && aimed)) return false; const round = a.kind === 'nova' || a.kind === 'summon', r = (round ? a.radius : a.range + (a.radius || 0)) * T;
-      if (this.units.some((u) => u.owner !== h.owner && this.canSee(h.owner, u) && hyp(u.x - h.x, u.y - h.y) - u.r <= r)) return false; const far = Math.min(r, 10 * T), c = Math.cos(dir), s = Math.sin(dir);
-      return this.blds.some((b) => { if (b.owner === h.owner) return false; if (round) return rectDist(b, h.x, h.y) <= r; if (a.kind === 'zone') return rectDist(b, tx, ty) <= a.radius * T; for (let d = 0; d <= far; d += 12) if (rectDist(b, h.x + c * d, h.y + s * d) <= (a.width || 0.5) * T / 2) return true; return false; });
+      if (!a.hit || a.follow || a.kind === 'summon') return false; const c = Math.cos(dir), s = Math.sin(dir), R = (a.range || 0) * T, r = (a.radius || 0) * T, spot = a.kind === 'dash' || (a.stops === 'hero' && aimed);
+      const foe = this.units.some((u) => {
+        if (u.owner === h.owner || !this.canSee(h.owner, u)) return false; const dx = u.x - h.x, dy = u.y - h.y, k = dx * c + dy * s, off = Math.abs(dx * s - dy * c), near = u.r + T; // a tile to spare: the aim may lead a walking target
+        if (a.kind === 'nova') return hyp(dx, dy) - u.r <= r; if (a.kind === 'zone' || a.kind === 'dash') return hyp(u.x - tx, u.y - ty) <= r + near; if (a.kind === 'cone') return hyp(dx, dy) - u.r <= R && Math.abs(Math.atan2(-dx * s + dy * c, k)) < a.arc / 2 + 0.3; return k > 0 && k <= R + near && off <= a.width * T / 2 + near;
+      }); if (foe) return false;
+      return this.blds.some((b) => { if (b.owner === h.owner) return false; if (spot) return rectDist(b, tx, ty) <= T * 0.5; if (a.kind === 'nova') return rectDist(b, h.x, h.y) <= r; if (a.kind === 'zone') return rectDist(b, tx, ty) <= r; for (let d = 0; d <= Math.min(R, 10 * T); d += 12) if (rectDist(b, h.x + c * d, h.y + s * d) <= (a.width || 0.5) * T / 2) return true; return false; });
     }
     cast(h, i, x, y, aimed) {
       const a = h.def.abilities[i]; if (!a || h.dead || h.stunT > 0 || h.dash || !this.ready(h, i) || (h.rootT > 0 && (a.kind === 'dash' || a.kind === 'blink'))) return false;
@@ -213,7 +217,7 @@
         if (t.owner === e.owner || Math.abs(t.x - e.x) > range + 40 || Math.abs(t.y - e.y) > range + 40 || !vis[this.cell(t.x, t.y)]) continue;
         const d = this.gap(e, t); if (d > range || (t.hero && e.kind === 'unit' && d > 4.5 * T)) continue; const s = d + (t.hero ? (e.kind === 'bld' ? 400 : 70) : 0) + (t.def.siege && e.kind === 'bld' ? -60 : 0); if (s < bs) { bs = s; best = t; }
       }
-      if (e.kind === 'unit' && !e.boss) for (const t of this.blds) { if (t.owner === e.owner || !this.open(t)) continue; const d = this.gap(e, t); if (d > range) continue; const s = d + 60; if (s < bs) { bs = s; best = t; } }
+      if (e.kind === 'unit') for (const t of this.blds) { if (t.owner === e.owner || !this.open(t)) continue; const d = this.gap(e, t); if (d > range) continue; const s = d + 60; if (s < bs) { bs = s; best = t; } }
       return best;
     }
     // Can this be attacked at all?
