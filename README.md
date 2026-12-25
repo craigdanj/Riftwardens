@@ -1,6 +1,6 @@
 # Lanebreakers
 
-A three-lane battle arena for phones and browsers. Two bases, three lanes, towers along each of them, and small helpers that march out every 26 seconds. Pick one of nine heroes, fight your way down a lane, break the towers, then the building behind them, then the heart of the enemy base.
+A three-lane battle arena for phones and browsers. Two bases, three lanes, towers along each of them, and small helpers that march out every 26 seconds. Pick one of sixteen heroes, fight your way down a lane, break the towers, then the building behind them, then the heart of the enemy base.
 
 It grew out of Rock, Bark & Bolt and shares its world of golems, treants and robots. It is plain JavaScript on a canvas: no libraries, no build step for the game itself.
 
@@ -26,6 +26,18 @@ It grew out of Rock, Bark & Bolt and shares its world of golems, treants and rob
 | Grumble, tank | Grandpa Oak, tank | Slugger, marksman |
 | Runa, mage | Weaver, control | Toasty, fighter |
 | Shard, assassin | Petal, marksman | Patch, support |
+| | | Ronin-7, stealth assassin |
+
+| Wanderers | |
+|---|---|
+| Lyra, elf | ranged assassin with bouncing daggers |
+| Skarn, warg rider | fighter who throws axes |
+| Bram, dwarf on a boar | melee fighter |
+| Solwin, light wizard | mage who also shields |
+| Nyx, shadow mage | mage who drains life |
+| Blight, plague dragon | mage with poison that adds up |
+
+Wanderers borrow a base from one of the three peoples.
 
 ## Where things are
 
