@@ -1,4 +1,4 @@
-package com.lanebreakers.game;
+package com.riftwardens.game;
 
 import android.app.Activity;
 import android.os.Build;

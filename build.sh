@@ -8,7 +8,7 @@ TOOLS="${TOOLS:-$(cd .. && pwd)/.android-tools}"
 export JAVA_HOME="${JAVA_HOME_17:-$(echo "$TOOLS"/x/jdk/*/Contents/Home)}" HOME="$TOOLS/home"
 export PATH="$JAVA_HOME/bin:$PATH"
 BT="$TOOLS/x/bt/android-16"; JAR="$TOOLS/x/pf/android-36/android.jar"; ADB="$TOOLS/x/pt/platform-tools/adb"
-APP="${APP:-com.lanebreakers.game}"; NAME="${NAME:-Lanebreakers}"
+APP="${APP:-com.riftwardens.game}"; NAME="${NAME:-Riftwardens}"
 OUT=build; rm -rf "$OUT/work"; mkdir -p "$OUT/work/classes" "$HOME"
 sed "s/android:label=\"[^\"]*\"/android:label=\"$NAME\"/" android/AndroidManifest.xml > "$OUT/work/AndroidManifest.xml"
 "$BT/aapt2" compile --dir android/res -o "$OUT/work/res.zip"
@@ -18,8 +18,8 @@ javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR:$BT/core-
 (cd "$OUT/work" && zip -q base.apk classes.dex)
 "$BT/zipalign" -f 4 "$OUT/work/base.apk" "$OUT/work/aligned.apk"
 # A throwaway signing key, made on the first build and kept out of git. Updates need the same key.
-[ -f debug.keystore ] || keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Lanebreakers Debug" 2>/dev/null
+[ -f debug.keystore ] || keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Riftwardens Debug" 2>/dev/null
 "$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --out "$OUT/game.apk" "$OUT/work/aligned.apk"
 "$BT/apksigner" verify "$OUT/game.apk"
 echo "Built $OUT/game.apk ($(du -h "$OUT/game.apk" | cut -f1 | tr -d ' '))"
-if [ "${1:-}" = install ]; then "$ADB" install -r "$OUT/game.apk"; "$ADB" shell am start -n "$APP/com.lanebreakers.game.MainActivity"; fi
+if [ "${1:-}" = install ]; then "$ADB" install -r "$OUT/game.apk"; "$ADB" shell am start -n "$APP/com.riftwardens.game.MainActivity"; fi

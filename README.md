@@ -1,4 +1,4 @@
-# Lanebreakers
+# Riftwardens
 
 A three-lane battle arena for phones and browsers. Two bases, three lanes, towers along each of them, and small helpers that march out every 26 seconds. Pick one of sixteen heroes, fight your way down a lane, break the towers, then the building behind them, then the heart of the enemy base.
 
