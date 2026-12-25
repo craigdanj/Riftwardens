@@ -112,7 +112,7 @@
       const near = S.units.filter((u) => u.owner !== h.owner && !u.hero && see[S.cell(u.x, u.y)] && S.gap(h, u) < reach + 3 * T), blow = (u) => h.ad * 100 / (100 + u.armor), ripe = near.filter((u) => u.hp <= blow(u) * 1.05).sort((a, q) => q.def.gold - a.def.gold)[0], soon = near.some((u) => u.hp <= blow(u) * 2.1);
       if (near.length >= 3 && h.mp > h.mpMax * 0.55) this.sweep(h, m, near);
       if (h.dash) return; if (ripe && !this.risky(h, ripe)) { S.cmd(h.id, { c: 'attack', id: ripe.id }); return; }
-      if (safe && hp > 0.35) { S.cmd(h.id, { c: 'attack', id: b.id }); const i = h.def.abilities.findIndex((a, k) => a.kind === 'summon' && S.ready(h, k)); if (i >= 0 && this.plan[h.owner].lane) S.cmd(h.id, { c: 'cast', i }); return; }
+      if (safe && hp > 0.35) { S.cmd(h.id, { c: 'attack', id: b.id }); return; }
       const push = this.plan[h.owner].lane || S.time > 300 || !foes.length; if (near.length && (push || !soon || S.rnd() > m.lv.last)) { const t = near.sort((a, q) => S.gap(h, a) + a.hp * 0.15 - S.gap(h, q) - q.hp * 0.15)[0]; if (!this.risky(h, t)) { S.cmd(h.id, { c: 'attack', id: t.id }); return; } }
       // otherwise stand a little behind the front
       let goal = Math.min(line - (h.def.w.range > 3 ? 1.6 : 0.5) * T, theirs - reach * 0.85); if (!mine.n) goal = mine.safe - T; const t = S.blds.find((q) => q.owner !== h.owner && q.def.w1 && S.gap(q, r.point(goal)) < (q.def.w1.range + 0.8) * T && !S.units.some((u) => !u.hero && u.owner === h.owner && S.gap(q, u) < q.def.w1.range * T)); if (t) goal -= 3.5 * T;

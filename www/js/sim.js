@@ -101,10 +101,16 @@
       if (a.ally) { const s = a.ally, p = (s.ap || 0) * h.st.ap; v.ally = { ...s, sh: s.sh ? at(s.sh, n) + p : 0, heal: s.heal ? at(s.heal, n) + p : 0 }; }
       if (a.count) v.count = at(a.count, n); return v;
     }
+    // Abilities are for heroes and helpers. True when this one would only be thrown at a building.
+    atWall(h, a, dir, tx, ty, aimed) {
+      if (!a.hit || a.follow || a.kind === 'dash' || (a.stops === 'hero' && aimed)) return false; const round = a.kind === 'nova' || a.kind === 'summon', r = (round ? a.radius : a.range + (a.radius || 0)) * T;
+      if (this.units.some((u) => u.owner !== h.owner && this.canSee(h.owner, u) && hyp(u.x - h.x, u.y - h.y) - u.r <= r)) return false; const far = Math.min(r, 10 * T), c = Math.cos(dir), s = Math.sin(dir);
+      return this.blds.some((b) => { if (b.owner === h.owner) return false; if (round) return rectDist(b, h.x, h.y) <= r; if (a.kind === 'zone') return rectDist(b, tx, ty) <= a.radius * T; for (let d = 0; d <= far; d += 12) if (rectDist(b, h.x + c * d, h.y + s * d) <= (a.width || 0.5) * T / 2) return true; return false; });
+    }
     cast(h, i, x, y, aimed) {
       const a = h.def.abilities[i]; if (!a || h.dead || h.stunT > 0 || h.dash || !this.ready(h, i) || (h.rootT > 0 && (a.kind === 'dash' || a.kind === 'blink'))) return false;
       if (x === undefined) { x = h.x + Math.cos(h.dir) * 100; y = h.y + Math.sin(h.dir) * 100; }
-      const v = this.value(h, i), dx = x - h.x, dy = y - h.y, d = hyp(dx, dy), dir = d > 1 ? Math.atan2(dy, dx) : h.dir, reach = Math.min(d, (a.range || 0) * T), tx = h.x + Math.cos(dir) * reach, ty = h.y + Math.sin(dir) * reach; let to = null;
+      const v = this.value(h, i), dx = x - h.x, dy = y - h.y, d = hyp(dx, dy), dir = d > 1 ? Math.atan2(dy, dx) : h.dir, reach = Math.min(d, (a.range || 0) * T), tx = h.x + Math.cos(dir) * reach, ty = h.y + Math.sin(dir) * reach; let to = null; if (this.atWall(h, a, dir, tx, ty, aimed)) { this.ev('wall', { id: h.id }); return false; }
       if (a.kind === 'ally') {
         const l = this.friends(h.owner, h.x, h.y, a.range * T); // the friend pointed at, or else the most hurt one
         to = l.sort((p, q) => (aimed ? hyp(p.x - x, p.y - y) - hyp(q.x - x, q.y - y) : p.hp / p.max - q.hp / q.max))[0]; if (!to) return false;
@@ -207,7 +213,7 @@
         if (t.owner === e.owner || Math.abs(t.x - e.x) > range + 40 || Math.abs(t.y - e.y) > range + 40 || !vis[this.cell(t.x, t.y)]) continue;
         const d = this.gap(e, t); if (d > range || (t.hero && e.kind === 'unit' && d > 4.5 * T)) continue; const s = d + (t.hero ? (e.kind === 'bld' ? 400 : 70) : 0) + (t.def.siege && e.kind === 'bld' ? -60 : 0); if (s < bs) { bs = s; best = t; }
       }
-      if (e.kind === 'unit') for (const t of this.blds) { if (t.owner === e.owner || !this.open(t)) continue; const d = this.gap(e, t); if (d > range) continue; const s = d + 60; if (s < bs) { bs = s; best = t; } }
+      if (e.kind === 'unit' && !e.boss) for (const t of this.blds) { if (t.owner === e.owner || !this.open(t)) continue; const d = this.gap(e, t); if (d > range) continue; const s = d + 60; if (s < bs) { bs = s; best = t; } }
       return best;
     }
     // Can this be attacked at all?
@@ -219,7 +225,7 @@
       else if (w.vsBld && t.kind === 'bld') dmg *= w.vsBld;
       if (e.hero) {
         const p = e.def.passive.id; e.hits++;
-        if (p === 'echo' && e.echo) { bonus.push({ n: 18 + 7 * e.lvl + 0.35 * e.st.ap, type: 'magic' }); e.echo = false; } if (p === 'hunger' && t.kind === 'unit' && t.hp < t.max * 0.5) dmg *= 1.2; if (p === 'wrecker' && t.kind === 'bld') dmg *= 1.25;
+        if (p === 'echo' && e.echo && t.kind === 'unit') { bonus.push({ n: 18 + 7 * e.lvl + 0.35 * e.st.ap, type: 'magic' }); e.echo = false; } if (p === 'hunger' && t.kind === 'unit' && t.hp < t.max * 0.5) dmg *= 1.2; if (p === 'wrecker' && t.kind === 'bld') dmg *= 1.25;
       }
       const s = { x, y, px: x, py: y, tx: t.x, ty: t.y, target: t.id, v: w.proj, dmg, bonus, w, src: e.id, owner: e.owner, z0: e.kind === 'bld' ? e.def.z : 11 };
       this.ev('shot', { fx: w.fx, x, y, tx: t.x, ty: t.y, a, owner: e.owner, tr: t.r, z: s.z0, hero: !!e.hero, bld: e.kind === 'bld' }); if (w.proj) this.shots.push(s); else this.land(s, t, e);

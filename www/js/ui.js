@@ -48,6 +48,7 @@
     const of = (id) => S.heroes.find((h) => h.id === id);
     if (e.e === 'slain') { const v = of(e.id), k = of(e.by), good = v.owner !== me.owner, nice = k === me ? { 2: 'Two in a row', 3: 'Three in a row', 5: 'Unstoppable' }[e.streak] : null; U.say(k ? `${mug(k.def.id, k.owner)} ${k === me ? 'You' : k.name} took down ${v === me ? 'you' : v.name} ${mug(v.def.id, v.owner)}` : `${mug(v.def.id, v.owner)} ${v === me ? 'You were' : v.name + ' was'} taken down`, good ? 'good' : 'bad'); if (e.first) U.say('First takedown', 'big'); if (nice) U.say(nice, 'big'); }
     if (e.e === 'fell') { const good = e.owner !== me.owner, L = { top: 'top', mid: 'middle', bot: 'bottom' }[e.lane]; U.say(e.role === 'tower' ? (good ? `Their ${L} tower is down` : `Your ${L} tower is down`) : good ? `Their ${L} base is broken. The heart is open!` : `Your ${L} base is broken. Protect the heart!`, good ? 'good' : 'bad', 4.5); }
+    if (e.e === 'wall' && e.id === me.id && !says.some((s) => s.wall)) { U.say('Abilities only work on heroes and helpers', '', 1.8); says[says.length - 1].wall = true; }
     if (e.e === 'wave') U.say('The first helpers are on their way', 'big');
     if (e.e === 'buy' && e.id === me.id) bag();
   };
