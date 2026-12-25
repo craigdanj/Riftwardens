@@ -1,15 +1,15 @@
+// The view from above, along the sides of the square map, so one base is bottom left and the other top right.
 // The isometric view: how the flat world maps to the screen, and the painted pictures of everything in it.
 // The match itself still runs on a flat square map and knows nothing about this.
 (function (K) {
-  const TAU = Math.PI * 2, A = Math.SQRT1_2, VZ = 0.816, KY = A * 0.577;
+  const TAU = Math.PI * 2, VZ = 0.816, KY = 0.577;
   // "Plane" coordinates are screen pixels before zooming and scrolling.
   const I = K.ISO = {
-    A, KY, VZ, ALT: 34, // ALT: how high flyers fly
-    LIFT: VZ / (2 * KY), // moving this far along both x and y looks the same as one unit of height
+    KY, VZ, ALT: 34, // ALT: how high flyers fly
     LIGHT: [-0.55, 0.25, 0.8],
-    x: (x, y) => (x - y) * A, y: (x, y, z = 0) => (x + y) * KY - z * VZ,
-    world: (X, Y) => ({ x: (X / A + Y / KY) / 2, y: (Y / KY - X / A) / 2 }),
-    angle: (a) => Math.atan2((Math.cos(a) + Math.sin(a)) * KY, (Math.cos(a) - Math.sin(a)) * A),
+    x: (x) => x, y: (x, y, z = 0) => y * KY - z * VZ,
+    world: (X, Y) => ({ x: X, y: Y / KY }),
+    angle: (a) => Math.atan2(Math.sin(a) * KY, Math.cos(a)),
   };
   // Painted ahead of time by tools/paint.js, one script per file of art/models/. A thing's pictures: n directions of each pose,
   // each cut out of one image: f holds x, y, width, height and the origin's place, six numbers per picture.
@@ -39,7 +39,8 @@
   I.sheet = (type, team = 0) => sheets.get(key(type, team)) || sheets.get(key(type, 0)) || sheets.get(key(type, 1));
   I.has = (type) => !!K.PICS[type];
   I.poses = (type) => K.PICS[type].poses;
-  I.frame = (s, a, pose = 0) => (Math.min(pose, s.poses - 1) * s.n + (s.n > 1 ? ((Math.round(a / TAU * s.n) % s.n) + s.n) % s.n : 0)) * 6;
+  // The pictures were painted looking across the map's corner, an eighth of a turn from how it is seen now.
+  I.frame = (s, a, pose = 0) => (Math.min(pose, s.poses - 1) * s.n + (s.n > 1 ? ((Math.round((a / TAU - 0.125) * s.n) % s.n) + s.n) % s.n : 0)) * 6;
   // Draw it facing a, with its origin at plane position X,Y. from: hide this share of the picture from the top down.
   I.draw = function (g, s, a, pose, X, Y, k = 1, from = 0) {
     if (!s) return; const i = I.frame(s, a, pose), f = s.f, w = f[i + 2], h = f[i + 3], cut = Math.round(h * from), q = k / s.S;

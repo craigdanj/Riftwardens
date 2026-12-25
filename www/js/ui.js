@@ -65,12 +65,12 @@
   };
   // The small map, tilted like the real one.
   function mini() {
-    const c = $('mini'), r = c.getBoundingClientRect(), q = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width * q), h = Math.round(r.height * q); if (!w) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; miniBg = null; } if (!miniBg) miniBg = R.minimap(512); const g = c.getContext('2d'), I = K.ISO, W = K.N * T, k = Math.min(w / (2 * W * I.A), h / (2 * W * I.KY)), at = (x, y) => [w / 2 + I.x(x, y) * k, I.y(x, y) * k + (h - 2 * W * I.KY * k) / 2], s = 2 * W * I.A * k;
-    g.clearRect(0, 0, w, h); g.save(); g.beginPath(); for (const [x, y] of [[0, 0], [W, 0], [W, W], [0, W]]) g.lineTo(...at(x, y)); g.clip(); g.drawImage(miniBg, w / 2 - s / 2, at(0, 0)[1], s, 2 * W * I.KY * k); g.fillStyle = 'rgba(8,18,26,.22)'; g.fillRect(0, 0, w, h); g.restore(); const col = ['#5fa6ff', '#ff5358'], dot = (x, y, d, c0, e = '#0b141c') => { g.fillStyle = e; g.beginPath(); g.arc(x, y, d + q, 0, 7); g.fill(); g.fillStyle = c0; g.beginPath(); g.arc(x, y, d, 0, 7); g.fill(); };
+    const c = $('mini'), r = c.getBoundingClientRect(), q = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width * q), h = Math.round(r.height * q); if (!w) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; miniBg = null; } if (!miniBg) miniBg = R.minimap(512); const g = c.getContext('2d'), W = K.N * T, at = (x, y) => [x / W * w, y / W * h];
+    g.save(); g.drawImage(miniBg, 0, 0, w, h); g.fillStyle = 'rgba(8,18,26,.22)'; g.fillRect(0, 0, w, h); g.restore(); const col = ['#5fa6ff', '#ff5358'], dot = (x, y, d, c0, e = '#0b141c') => { g.fillStyle = e; g.beginPath(); g.arc(x, y, d + q, 0, 7); g.fill(); g.fillStyle = c0; g.beginPath(); g.arc(x, y, d, 0, 7); g.fill(); };
     for (const b of S.blds) { const [x, y] = at(b.x, b.y), d = (b.def.role === 'core' ? 5 : b.def.role === 'barracks' ? 3.4 : 2.9) * q; g.fillStyle = '#0b141c'; g.fillRect(x - d - q, y - d - q, 2 * d + 2 * q, 2 * d + 2 * q); g.fillStyle = col[b.owner]; g.fillRect(x - d, y - d, 2 * d, 2 * d); }
     for (const u of S.units) if (!u.hero && S.canSee(me.owner, u)) { const [x, y] = at(u.x, u.y); g.fillStyle = col[u.owner]; g.fillRect(x - q, y - q, 2 * q, 2 * q); }
     for (const u of S.heroes) if (!u.dead && S.canSee(me.owner, u)) dot(...at(u.x, u.y), (u === me ? 4.6 : 4) * q, u === me ? '#8dffb0' : col[u.owner], u === me ? '#fff' : '#0b141c');
-    const v = [[0, 0], [R.w, 0], [R.w, R.h], [0, R.h]].map(([x, y]) => { const p = R.toWorld(x, y); return at(p.x, p.y); }); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = q; g.strokeRect(v[0][0], v[0][1], v[2][0] - v[0][0], v[2][1] - v[0][1]); mini.at = { k, w, h, q, top: at(0, 0)[1] };
+    const v = [[0, 0], [R.w, 0], [R.w, R.h], [0, R.h]].map(([x, y]) => { const p = R.toWorld(x, y); return at(p.x, p.y); }); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = q; g.strokeRect(v[0][0], v[0][1], v[2][0] - v[0][0], v[2][1] - v[0][1]); mini.at = true;
   }
 
   // ---- shop, scoreboard, pause, end ----
@@ -123,7 +123,7 @@
   addEventListener('pointermove', (e) => { mouse = { x: e.clientX, y: e.clientY }; }); addEventListener('contextmenu', (e) => e.preventDefault());
   // After coming back to life the stick may still be held.
   U.resume = () => { if (stick && stick.dir) G.cmd({ c: 'dir', ...stick.dir }); else walk(); };
-  const mapSpot = (e) => { const r = $('mini').getBoundingClientRect(), m = mini.at; if (!m) return; const X = ((e.clientX - r.left) * m.q - m.w / 2) / m.k, Y = ((e.clientY - r.top) * m.q - m.top) / m.k, p = K.ISO.world(X, Y), W = K.N * T; peek = { x: Math.max(0, Math.min(W, p.x)), y: Math.max(0, Math.min(W, p.y)) }; };
+  const mapSpot = (e) => { const r = $('mini').getBoundingClientRect(), W = K.N * T; if (!mini.at) return; peek = { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * W, y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * W }; };
   $('map').addEventListener('pointerdown', (e) => { if (playing()) { $('map').setPointerCapture(e.pointerId); mapSpot(e); } }); $('map').addEventListener('pointermove', (e) => { if (peek) mapSpot(e); }); for (const k of ['pointerup', 'pointercancel']) $('map').addEventListener(k, () => { peek = null; });
 
   const WAY = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }, CAST = { KeyQ: 0, KeyE: 1, KeyR: 2 };

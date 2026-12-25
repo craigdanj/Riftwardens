@@ -3,8 +3,8 @@
 // node tools/land.js look X Y one piece of ground round tile X,Y into build/land.png
 const { fork, execFileSync } = require('child_process'), os = require('os'), fs = require('fs'), path = require('path');
 const K = require('../test/load.js'), { png } = require('./png.js'), map = K.makeMap(), N = K.N, T = K.TILE;
-const A = Math.SQRT1_2, KY = A * 0.577, S = 1.8, SZ = 1024, EDGE = 330; // S: pixels per plane unit, EDGE: how much of the wild wood is painted round the map
-const X0 = -N * T * A - EDGE, Y0 = -EDGE, NX = Math.ceil((2 * N * T * A + 2 * EDGE) * S / SZ), NY = Math.ceil((2 * N * T * KY + 2 * EDGE) * S / SZ);
+const KY = 0.577, S = 1.8, SZ = 1024, EDGE = 330; // S: pixels per plane unit, EDGE: how much of the wild wood is painted round the map
+const X0 = -EDGE, Y0 = -EDGE, NX = Math.ceil((N * T + 2 * EDGE) * S / SZ), NY = Math.ceil((N * T * KY + 2 * EDGE) * S / SZ);
 const hyp = Math.hypot, { floor, abs, min, max, sin, cos } = Math, TAU = Math.PI * 2, H = K.hash, noise = K.noise, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, step = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 const fbm = (x, y, s) => noise(x, y, s) * 0.55 + noise(x * 2.1, y * 2.1, s + 1) * 0.3 + noise(x * 4.3, y * 4.3, s + 2) * 0.15;
 const col = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -24,7 +24,7 @@ function flags(x, y, size, s, gap) {
   P.sort((p, q) => p[2] - q[2]); [a] = P; let e = 9, nx = 0, ny = 0; for (let k = 1; k < 6; k++) { b = P[k]; const ux = b[0] - a[0], uy = b[1] - a[1], l = hyp(ux, uy), d = ((a[0] + b[0]) / 2 - X) * ux / l + ((a[1] + b[1]) / 2 - Y) * uy / l; if (d < e) { e = d; nx = ux / l; ny = uy / l; } }
   return { e: e * size - gap + (noise(x * 5, y * 5, s + 4) - 0.5) * 0.09, nx, ny, id: H(a[3], a[4], s + 2), id2: H(a[3], a[4], s + 3), cx: a[0] * size, cy: a[1] * size };
 }
-const LX = -0.75, LY = 0.1; // where the light comes from, along the map (from the left of the screen)
+const LX = -0.6, LY = -0.46; // where the light comes from, along the map (from the left of the screen)
 // A stone's colour at a point: worn top, bright edge towards the light, dark edge away from it, cracks and moss.
 const slab = (f, x, y, wet = 0) => { const edge = clamp(1 - f.e / 0.11), l = f.nx * LX + f.ny * LY, v = 0.98 + f.id * 0.3 + (fbm(x * 2.2, y * 2.2, 61) - 0.5) * 0.36 + edge * (l > 0 ? 0.3 : -0.42) * min(1, abs(l) + 0.35), c = ramp(STONE, f.id2), m = step(0.5, 0.68, fbm(x * 1.4, y * 1.4, 66) + edge * 0.08) * 0.5, crack = f.id > 0.55 && abs(noise(x * 1.7, y * 1.7, 68) - 0.5) < 0.014 ? 0.72 : 1; return c.map((k, i) => mix(k, [98, 112, 52][i], m) * v * crack * (1 - wet * 0.25)); };
 
@@ -60,13 +60,13 @@ function ground(x, y, X, Y) {
 }
 
 function paint(cx, cy, W, Hh) { // plane coordinates of the top left corner
-  const px = new Float32Array(W * Hh * 3), toWorld = (X, Y) => [(X / A + Y / KY) / 2 / T, (Y / KY - X / A) / 2 / T];
+  const px = new Float32Array(W * Hh * 3), toWorld = (X, Y) => [X / T, Y / KY / T];
   for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) { const X = cx + (i + 0.5) / S, Y = cy + (j + 0.5) / S, [x, y] = toWorld(X, Y), { c } = ground(x, y, X, Y); px.set(c, (j * W + i) * 3); }
   const dot = (x, y, r, c, a, sq = 1) => { for (let j = max(0, floor(y - r - 1)); j <= min(Hh - 1, y + r + 1); j++) for (let i = max(0, floor(x - r / sq - 1)); i <= min(W - 1, x + r / sq + 1); i++) { const k = clamp(r - hyp((i + 0.5 - x) * sq, j + 0.5 - y) + 0.5) * a; if (k) { const o = (j * W + i) * 3; for (let e = 0; e < 3; e++) px[o + e] = mix(px[o + e], c[e], k); } } };
   const blade = (x, y, dx, dy, w, c) => { const n = Math.ceil(hyp(dx, dy) / 0.9); for (let i = 0; i <= n; i++) { const t = i / n, l = 0.72 + t * 0.55; dot(x + dx * t * (0.4 + t * 0.6), y + dy * t, w * (1 - t * 0.75), c.map((v) => v * l), 0.85); } };
   // everything small, found square by square so that neighbouring pictures agree
   const C = 0.25, corners = [[cx, cy], [cx + W / S, cy], [cx, cy + Hh / S], [cx + W / S, cy + Hh / S]].map(([a, b]) => toWorld(a, b)), xs = corners.map((c) => c[0]), ys = corners.map((c) => c[1]), list = [];
-  for (let q = floor((min(...ys) - 1) / C); q <= (max(...ys) + 1) / C; q++) for (let p = floor((min(...xs) - 1) / C); p <= (max(...xs) + 1) / C; p++) { const x = (p + H(p, q, 1)) * C, y = (q + H(p, q, 2)) * C, X = (x - y) * T * A, Y = (x + y) * T * KY, i = (X - cx) * S, j = (Y - cy) * S; if (i < -16 || j < -4 || i > W + 16 || j > Hh + 26) continue; list.push([i, j, x, y, X, Y, p, q]); }
+  for (let q = floor((min(...ys) - 1) / C); q <= (max(...ys) + 1) / C; q++) for (let p = floor((min(...xs) - 1) / C); p <= (max(...xs) + 1) / C; p++) { const x = (p + H(p, q, 1)) * C, y = (q + H(p, q, 2)) * C, X = x * T, Y = y * T * KY, i = (X - cx) * S, j = (Y - cy) * S; if (i < -16 || j < -4 || i > W + 16 || j > Hh + 26) continue; list.push([i, j, x, y, X, Y, p, q]); }
   list.sort((a, b) => a[1] - b[1]);
   for (const [i, j, x, y, X, Y, p, q] of list) {
     const g = ground(x, y, X, Y), h = (k) => H(p, q, k); if (g.dark > 0.9) continue;
@@ -84,7 +84,7 @@ module.exports = { S, SZ, X0, Y0, NX, NY };
 if (process.send && process.argv[2] === 'work') process.on('message', ([a, b]) => { const f = path.join(__dirname, `../build/land/${a}-${b}`); fs.writeFileSync(f + '.png', png(SZ, SZ, 2, paint(X0 + a * SZ / S, Y0 + b * SZ / S, SZ, SZ), 3)); execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '80', f + '.png', '--out', path.join(__dirname, `../www/land/${a}-${b}.jpg`)], { stdio: 'ignore' }); process.send([a, b]); });
 else if (require.main === module) {
   const t0 = Date.now(), dir = (d) => fs.mkdirSync(path.join(__dirname, '..', d), { recursive: true }); dir('build/land'); dir('www/land');
-  if (process.argv[2] === 'look') { const x = +process.argv[3] * T, y = +process.argv[4] * T, W = 1400, h = 900; fs.writeFileSync(path.join(__dirname, '../build/land.png'), png(W, h, 2, paint((x - y) * A - W / 2 / S, (x + y) * KY - h / 2 / S, W, h), 3)); console.log((Date.now() - t0) / 1000 + ' s'); }
+  if (process.argv[2] === 'look') { const x = +process.argv[3] * T, y = +process.argv[4] * T, W = 1400, h = 900; fs.writeFileSync(path.join(__dirname, '../build/land.png'), png(W, h, 2, paint(x - W / 2 / S, y * KY - h / 2 / S, W, h), 3)); console.log((Date.now() - t0) / 1000 + ' s'); }
   else {
     const jobs = []; for (let b = 0; b < NY; b++) for (let a = 0; a < NX; a++) jobs.push([a, b]); let left = jobs.length;
     for (let i = 0; i < Math.max(2, os.cpus().length - 2); i++) { const w = fork(__filename, ['work']), next = () => { const j = jobs.shift(); if (j) w.send(j); else w.disconnect(); }; w.on('message', () => { if (!--left) { fs.writeFileSync(path.join(__dirname, '../www/land/land.js'), `// Made by tools/land.js: how the pictures of the ground fit together.\nK.GROUND = ${JSON.stringify({ S, SZ, X0, Y0, NX, NY })};\n`); console.log(NX * NY + ' pictures, ' + ((Date.now() - t0) / 1000 | 0) + ' s'); } next(); }); next(); }

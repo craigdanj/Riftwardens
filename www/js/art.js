@@ -9,7 +9,7 @@
 
   // A square icon for buttons and portraits: the model, with units facing the viewer's left.
   K.icon = function (type, team, size) {
-    const c = K.canvas(size * 2, size * 2), g = c.getContext('2d'), d = K.UNITS[type] || K.BUILDINGS[type], I = K.ISO, a = d.bld ? 0 : Math.PI * 0.625; g.scale(2, 2);
+    const c = K.canvas(size * 2, size * 2), g = c.getContext('2d'), d = K.UNITS[type] || K.BUILDINGS[type], I = K.ISO, a = d.bld ? Math.PI * 0.25 : Math.PI * 0.875; g.scale(2, 2);
     const parts = [type, type + ':top'].filter(I.has).map((t) => I.sheet(t, team)), box = parts.map((s) => { const i = I.frame(s, a), f = s.f, q = 1 / s.S; return [-f[i + 4] * q, -f[i + 5] * q, (f[i + 2] - f[i + 4]) * q, (f[i + 3] - f[i + 5]) * q]; });
     const x0 = Math.min(...box.map((b) => b[0])), y0 = Math.min(...box.map((b) => b[1])), x1 = Math.max(...box.map((b) => b[2])), y1 = Math.max(...box.map((b) => b[3])), k = size * (d.bld ? 1.02 : 1.12) / Math.max(x1 - x0, y1 - y0);
     for (const s of parts) I.draw(g, s, a, 0, size / 2 - (x0 + x1) / 2 * k + (d.bld ? 0 : size * 0.06), size / 2 - (y0 + y1) / 2 * k, k); return c;
