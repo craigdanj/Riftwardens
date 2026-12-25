@@ -21,6 +21,7 @@
   // Every pair is [at level or rank 1, added by each further one].
   // An ability's hit is what it does to enemies: dmg plus ad and ap times the hero's attack and magic, and slow [share, seconds],
   // root or stun (seconds), burn [damage a second, seconds], missing (extra damage, as a share of the health the target has lost).
+  // poison [damage a second for each dose, seconds, doses], drain (share of the damage that heals the caster).
   // self is what the caster gets, ally what friends in the area get.
   K.HEROES = {
     grumble: {
@@ -47,7 +48,7 @@
     },
     shard: {
       name: 'Shard', title: 'the Shardcat', race: 'lumen', role: 'Assassin', about: 'Pounces on the weak and is gone before dinner.', r: 13, speed: 114,
-      hp: [610, 90], mp: [300, 36], ad: [62, 4], armor: [28, 3.8], ward: [26, 1.8], regen: [1.9, 0.22], mregen: [2.6, 0.25], w: { cd: 1.1, range: 0.9, fx: 'blade' },
+      hp: [670, 99], mp: [300, 36], ad: [66, 4.4], armor: [31, 3.9], ward: [26, 1.8], regen: [1.9, 0.22], mregen: [2.6, 0.25], w: { cd: 1.1, range: 0.9, fx: 'blade' },
       passive: { id: 'hunger', name: 'Hungry', desc: 'Attacks deal 20% more damage to anyone below half health.' },
       abilities: [
         { name: 'Pounce', icon: 'leap', kind: 'dash', range: 5.5, radius: 1.5, v: 780, cd: [8.5, -0.7], cost: [36, 3], hit: { dmg: [68, 36], ad: 0.7, type: 'phys' }, fx: 'shard', desc: 'Leaps to a spot and scratches everyone there.' },
@@ -61,7 +62,7 @@
       hp: [730, 102], mp: [300, 34], ad: [63, 3.8], armor: [31, 3.9], ward: [28, 2.6], regen: [2.6, 0.34], mregen: [2.5, 0.2], w: { cd: 1.45, range: 1, fx: 'claw' },
       passive: { id: 'sun', name: 'Sunbathing', desc: 'Heals 1.4% of his health every second after 5 seconds without damage.' },
       abilities: [
-        { name: 'Grasping Roots', icon: 'roots', kind: 'line', range: 7.5, width: 0.7, v: 480, cd: [10.5, -0.6], cost: [50, 4], hit: { dmg: [65, 34], ap: 0.5, type: 'magic', root: 1.3 }, fx: 'root', desc: 'Roots race along the ground and hold the first enemy they reach.' },
+        { name: 'Grasping Roots', icon: 'roots', kind: 'line', range: 7.5, width: 0.7, v: 480, cd: [10.5, -0.6], cost: [50, 4], hit: { dmg: [75, 38], ap: 0.5, type: 'magic', root: 1.3 }, fx: 'root', desc: 'Roots race along the ground and hold the first enemy they reach.' },
         { name: 'Long Drink', icon: 'heal', kind: 'self', cd: [16, -0.9], cost: [55, 4], self: { hot: [80, 50], hotMissing: 0.12, dur: 4 }, desc: 'Heals over 4 seconds, more if he is badly hurt.' },
         { name: 'Grandchildren', icon: 'seeds', kind: 'summon', radius: 3.2, count: [4, 2], life: 14, cd: [78, -14], cost: [100, 0], hit: { dmg: [110, 80], ap: 0.5, type: 'magic', slow: [0.45, 2] }, fx: 'root', shake: 4, desc: 'Shakes the ground and calls up Seedlings that fight at his side for 14 seconds.' },
       ],
@@ -80,7 +81,7 @@
     },
     petal: {
       name: 'Petal', title: 'the Sapspitter', race: 'mycel', living: true, role: 'Marksman', about: 'Pretty flower. Terrible manners.', r: 12, speed: 101,
-      hp: [500, 74], mp: [290, 36], ad: [55, 3.4], armor: [20, 3.2], ward: [24, 1.6], regen: [1.4, 0.17], mregen: [2.8, 0.28], w: { cd: 1.2, range: 5.7, fx: 'spit', proj: 640 },
+      hp: [500, 74], mp: [290, 36], ad: [53, 3.2], armor: [20, 3.2], ward: [24, 1.6], regen: [1.4, 0.17], mregen: [2.8, 0.28], w: { cd: 1.2, range: 5.7, fx: 'spit', proj: 640 },
       passive: { id: 'splash', name: 'Splatter', desc: 'Every third attack splashes on to enemies around the target.' },
       abilities: [
         { name: 'Sticky Sap', icon: 'sap', kind: 'line', range: 7.5, width: 0.6, v: 600, cd: [8.5, -0.5], cost: [45, 4], hit: { dmg: [65, 34], ad: 0.6, type: 'phys', slow: [0.4, 1.8] }, fx: 'sap', desc: 'A gob of sap that hurts and slows the first enemy it hits.' },
@@ -122,10 +123,88 @@
       ],
       build: ['rune', 'boots', 'fan', 'cloak', 'heart', 'crown'], first: 0,
     },
+    ronin: {
+      name: 'Ronin-7', title: 'the Robo Blademaster', race: 'vanguard', role: 'Assassin', about: 'Runs silent. Literally: somebody oiled him.', r: 12, speed: 113,
+      hp: [650, 96], mp: [300, 36], ad: [66, 4.2], armor: [29, 3.8], ward: [26, 1.8], regen: [1.8, 0.2], mregen: [2.8, 0.26], w: { cd: 1.1, range: 0.95, fx: 'blade' },
+      passive: { id: 'ambush', name: 'First Cut', desc: 'His first attack out of hiding deals a lot of extra damage.' },
+      abilities: [
+        { name: 'Flash Cut', icon: 'flashcut', kind: 'dash', range: 5, radius: 1.5, v: 950, cd: [8.5, -0.6], cost: [38, 3], hit: { dmg: [74, 38], ad: 0.7, type: 'phys' }, fx: 'steel', desc: 'Dashes in a blink and cuts everyone where he stops.' },
+        { name: 'Cloaking Field', icon: 'cloaking', kind: 'self', cd: [17, -1], cost: [50, 0], self: { stealth: [3, 0.35], haste: 0.25, dur: 3 }, fx: 'zap', desc: 'Vanishes and walks faster. Attacking, abilities, damage, towers and very close enemies give him away.' },
+        { name: 'Thousand Cuts', icon: 'thousand', kind: 'zone', follow: true, radius: 2.6, delay: 0, dur: 2, every: 0.25, cd: [70, -14], cost: [100, 0], hit: { dmg: [26, 17], ad: 0.2, type: 'phys' }, self: { haste: 0.3, dur: 2 }, fx: 'steel', desc: 'A storm of steel for 2 seconds that follows him and cuts everyone near.' },
+      ],
+      build: ['stick', 'boots', 'hammer', 'thorn', 'hammer', 'gloves'], first: 0,
+    },
+    lyra: {
+      name: 'Lyra', title: 'the Elven Blade Runner', race: 'elf', base: 'mycel', role: 'Assassin', about: 'Never misses. Sometimes hits three people by accident.', r: 11, speed: 110,
+      hp: [505, 74], mp: [300, 37], ad: [53, 3.2], armor: [20, 3.1], ward: [24, 1.6], regen: [1.5, 0.17], mregen: [3, 0.3], w: { cd: 1.15, range: 5, fx: 'dagger', proj: 700 },
+      passive: { id: 'ricochet', name: 'Ricochet', desc: 'Her attacks bounce to one more enemy nearby for 40% of the damage.' },
+      abilities: [
+        { name: 'Bouncing Dagger', icon: 'bounce', kind: 'line', range: 7.5, width: 0.6, v: 720, bounce: true, cd: [7, -0.4], cost: [44, 4], hit: { dmg: [62, 32], ad: 0.55, type: 'phys' }, fx: 'dagger', desc: 'A dagger that jumps on to other enemies: once at first, twice from rank 3 and three times at rank 5.' },
+        { name: 'Leaf Step', icon: 'leafstep', kind: 'dash', range: 4.6, radius: 0, v: 760, cd: [13, -0.9], cost: [45, 0], self: { aspd: [0.22, 0.05], haste: 0.15, dur: 3 }, fx: 'root', desc: 'A light leap to safety, then faster attacks and steps for 3 seconds.' },
+        { name: 'Moonlit Fan', icon: 'moonfan', kind: 'cone', range: 6, arc: 1.25, cd: [66, -14], cost: [100, 0], hit: { dmg: [165, 110], ad: 0.8, type: 'phys', missing: 0.15, slow: [0.35, 1.5] }, fx: 'moon', shake: 4, desc: 'Throws every knife she has. Hurt enemies are hit harder, and everyone hit is slowed.' },
+      ],
+      build: ['stick', 'boots', 'gloves', 'hammer', 'thorn', 'hammer'], first: 0,
+    },
+    skarn: {
+      name: 'Skarn', title: 'the Warg Rider', race: 'wild', base: 'mycel', role: 'Fighter', about: 'The warg does the thinking.', r: 16, speed: 111,
+      hp: [605, 87], mp: [290, 34], ad: [55, 3.4], armor: [27, 3.6], ward: [26, 2], regen: [2, 0.24], mregen: [2.6, 0.25], w: { cd: 1.3, range: 3.6, fx: 'axe', proj: 560 },
+      passive: { id: 'scent', name: 'Scent of Blood', desc: 'Walks 15% faster while an enemy hero below half health is in sight and near.' },
+      abilities: [
+        { name: 'Twin Axes', icon: 'twinaxes', kind: 'line', range: 6.8, width: 0.9, v: 560, twin: 0.13, stops: 'none', cd: [7.5, -0.45], cost: [45, 4], hit: { dmg: [44, 23], ad: 0.42, type: 'phys' }, fx: 'axe', desc: 'Throws both axes. Each one cuts through everybody in its way.' },
+        { name: 'Warg Leap', icon: 'wargleap', kind: 'dash', range: 5, radius: 1.6, v: 700, cd: [12, -0.8], cost: [45, 3], hit: { dmg: [58, 30], ad: 0.45, type: 'phys', slow: [0.35, 1.5] }, fx: 'rock', desc: 'The warg pounces, biting and slowing everyone where it lands.' },
+        { name: 'Call of the Pack', icon: 'howl', kind: 'nova', radius: 7, cd: [80, -14], cost: [100, 0], ally: { aspd: 0.45, haste: 0.25, leech: 0.12, dur: 6 }, fx: 'howl', desc: 'A howl that makes every friendly hero near faster in every way, and heals them as they hit.' },
+      ],
+      build: ['stick', 'boots', 'thorn', 'hammer', 'heart', 'gloves'], first: 0,
+    },
+    bram: {
+      name: 'Bram', title: 'the Boar Rider', race: 'dwarf', base: 'lumen', role: 'Fighter', about: 'Nobody has told the boar it is not a horse.', r: 16, speed: 107,
+      hp: [715, 103], mp: [290, 34], ad: [66, 4.3], armor: [31, 3.9], ward: [27, 2.3], regen: [2.3, 0.28], mregen: [2.5, 0.22], w: { cd: 1.35, range: 1.05, fx: 'blade' },
+      passive: { id: 'smash', name: 'Heavy Hammer', desc: 'Every fourth attack stuns for half a second.' },
+      abilities: [
+        { name: 'Boar Charge', icon: 'boar', kind: 'dash', range: 5.6, radius: 1.5, v: 640, cd: [11.5, -0.7], cost: [45, 4], hit: { dmg: [68, 35], ad: 0.5, type: 'phys', stun: 0.6 }, fx: 'rock', shake: 3, desc: 'Head down and tusks first. Stuns whoever is at the other end.' },
+        { name: 'Dwarven Ale', icon: 'ale', kind: 'self', cd: [16, -0.9], cost: [50, 3], self: { hot: [75, 45], hotMissing: 0.08, aspd: 0.32, dur: 4 }, desc: 'Medicinal. Heals over 4 seconds and makes him swing faster.' },
+        { name: 'Stampede', icon: 'stampede', kind: 'line', range: 13, width: 2.6, v: 430, stops: 'none', cd: [78, -14], cost: [100, 0], hit: { dmg: [180, 125], ad: 0.7, type: 'phys', stun: 0.9 }, fx: 'stampede', shake: 6, desc: 'Three wild boars thunder ahead and flatten everyone in their way.' },
+      ],
+      build: ['boots', 'bark', 'heart', 'hammer', 'cloak', 'heart'], first: 0,
+    },
+    sol: {
+      name: 'Solwin', title: 'the Light Wizard', race: 'light', base: 'lumen', role: 'Mage', about: 'Rises at dawn. Expects you to as well.', r: 12, speed: 101,
+      hp: [540, 79], mp: [410, 54], ad: [48, 2.5], armor: [19, 3.2], ward: [27, 1.9], regen: [1.4, 0.16], mregen: [4.3, 0.45], w: { cd: 1.4, range: 5.1, fx: 'light', proj: 680 },
+      passive: { id: 'dazzle', name: 'Dazzle', desc: 'Whoever his abilities hit deals 15% less damage for 3 seconds.' },
+      abilities: [
+        { name: 'Sunbeam', icon: 'sunbeam', kind: 'line', range: 8.5, width: 0.7, v: 1100, stops: 'none', cd: [6, -0.4], cost: [50, 4], hit: { dmg: [74, 38], ap: 0.7, type: 'magic' }, fx: 'light', desc: 'A beam of light that shines straight through everyone.' },
+        { name: 'Halo', icon: 'halo', kind: 'ally', range: 7, cd: [12, -0.7], cost: [60, 6], ally: { sh: [55, 30], heal: [38, 20], ap: 0.35, dur: 4 }, desc: 'Heals the most hurt hero nearby, or himself, and shields them for 4 seconds.' },
+        { name: 'Judgement', icon: 'judgement', kind: 'zone', range: 9, radius: 3, delay: 0.9, cd: [76, -15], cost: [100, 0], hit: { dmg: [240, 150], ap: 0.9, type: 'magic', slow: [0.5, 2] }, fx: 'light', shake: 6, desc: 'The sun itself comes down on a circle, burning bright and slowing everyone in it.' },
+      ],
+      build: ['rune', 'boots', 'crown', 'fan', 'crown', 'cloak'], first: 0,
+    },
+    nyx: {
+      name: 'Nyx', title: 'the Shadow Mage', race: 'shadow', base: 'mycel', role: 'Mage', about: 'Not evil. Just very, very tired of the light wizard.', r: 12, speed: 102,
+      hp: [560, 82], mp: [390, 50], ad: [50, 2.6], armor: [20, 3.2], ward: [26, 1.8], regen: [1.4, 0.16], mregen: [4, 0.42], w: { cd: 1.4, range: 4.9, fx: 'dark', proj: 580 },
+      passive: { id: 'harvest', name: 'Soul Harvest', desc: 'When an enemy falls near her she regains mana and health, much more for a hero.' },
+      abilities: [
+        { name: 'Shadow Bolt', icon: 'shadowbolt', kind: 'line', range: 7.8, width: 0.65, v: 560, cd: [5.5, -0.4], cost: [48, 4], hit: { dmg: [88, 45], ap: 0.8, type: 'magic', drain: 0.3 }, fx: 'dark', desc: 'A bolt of darkness that heals her for part of the damage.' },
+        { name: 'Pool of Night', icon: 'nightpool', kind: 'zone', range: 7, radius: 2.1, delay: 0.4, dur: 3, every: 0.5, cd: [12, -0.7], cost: [60, 5], hit: { dmg: [16, 9], ap: 0.13, type: 'magic', slow: [0.4, 0.8] }, fx: 'dark', desc: 'Hands reach out of a dark pool for 3 seconds, hurting and slowing everyone in it.' },
+        { name: 'Eclipse', icon: 'eclipse', kind: 'zone', follow: true, radius: 3.6, delay: 0, dur: 4, every: 0.5, cd: [80, -15], cost: [100, 0], hit: { dmg: [42, 28], ap: 0.18, type: 'magic', drain: 0.35 }, self: { haste: 0.2, dur: 4 }, fx: 'dark', shake: 4, desc: 'Night falls round her for 4 seconds and drains the life of everyone near.' },
+      ],
+      build: ['rune', 'boots', 'crown', 'heart', 'crown', 'fan'], first: 0,
+    },
+    blight: {
+      name: 'Blight', title: 'the Plague Dragon', race: 'plague', base: 'mycel', living: true, role: 'Mage', about: 'Has terrible breath and knows it.', r: 16, speed: 103,
+      hp: [560, 80], mp: [340, 43], ad: [50, 2.7], armor: [25, 3.4], ward: [26, 2], regen: [1.8, 0.2], mregen: [3.5, 0.36], w: { cd: 1.4, range: 4, fx: 'venom', proj: 540 },
+      passive: { id: 'venom', name: 'Venom', desc: 'Attacks poison for 4 seconds. Poison adds up: five doses at most.' },
+      abilities: [
+        { name: 'Foul Breath', icon: 'breath', kind: 'cone', range: 4.8, arc: 0.95, cd: [7.5, -0.45], cost: [48, 4], hit: { dmg: [32, 16], ap: 0.3, type: 'magic', poison: [6.5, 4, 2] }, fx: 'venom', desc: 'Breathes over everyone in front: some damage now, two doses of poison after.' },
+        { name: 'Toxic Pool', icon: 'toxic', kind: 'zone', range: 6.8, radius: 2.1, delay: 0.4, dur: 3, every: 1, cd: [13, -0.7], cost: [60, 5], hit: { dmg: [12, 7], ap: 0.1, type: 'magic', slow: [0.25, 1.1], poison: [6.5, 4, 1] }, fx: 'venom', desc: 'A bubbling pool for 3 seconds. Every second in it is another dose.' },
+        { name: 'Plague Flight', icon: 'plague', kind: 'dash', range: 7.5, radius: 3.2, v: 560, cd: [78, -15], cost: [100, 0], hit: { dmg: [120, 85], ap: 0.5, type: 'magic', slow: [0.35, 2], poison: [12, 5, 3] }, fx: 'venom', shake: 6, desc: 'Takes to the air, crashes down and gives everyone near three strong doses.' },
+      ],
+      build: ['rune', 'boots', 'crown', 'heart', 'fan', 'crown'], first: 0,
+    },
   };
   // Where the face is in each portrait: middle and size, as shares of its width.
-  const FACES = { grumble: [0.43, 0.27, 0.42], runa: [0.3, 0.22, 0.34], shard: [0.36, 0.47, 0.38], oak: [0.39, 0.43, 0.44], weaver: [0.377, 0.17, 0.36], petal: [0.33, 0.3, 0.58], slugger: [0.37, 0.2, 0.36], toasty: [0.355, 0.37, 0.5], patch: [0.3, 0.22, 0.42] };
-  for (const [id, h] of Object.entries(K.HEROES)) { h.face = FACES[id]; h.id = h.art = id; h.hero = true; h.sight = 9; h.tags = []; for (const a of h.abilities) if (a.stops === undefined) a.stops = 'any'; }
+  const FACES = { grumble: [0.43, 0.27, 0.42], runa: [0.3, 0.22, 0.34], shard: [0.36, 0.47, 0.38], oak: [0.39, 0.43, 0.44], weaver: [0.377, 0.17, 0.36], petal: [0.33, 0.3, 0.58], slugger: [0.37, 0.2, 0.36], toasty: [0.355, 0.37, 0.5], patch: [0.3, 0.22, 0.42], ronin: [0.25, 0.19, 0.34], lyra: [0.206, 0.15, 0.32], skarn: [0.24, 0.16, 0.34], bram: [0.28, 0.2, 0.38], sol: [0.29, 0.26, 0.38], nyx: [0.3, 0.23, 0.36], blight: [0.44, 0.21, 0.36] };
+  for (const [id, h] of Object.entries(K.HEROES)) { h.face = FACES[id]; h.id = h.art = id; h.hero = true; h.base = h.base || h.race; // base: whose buildings that side gets
+    h.sight = 9; h.tags = []; for (const a of h.abilities) if (a.stops === undefined) a.stops = 'any'; }
 
   // ---- bases ----
   // One set per race. Towers stand in rows: 0 is the outermost.

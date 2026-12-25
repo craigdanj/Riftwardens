@@ -41,7 +41,7 @@
     think(h, m) {
       const S = this.sim, D = h.def; while (h.pts > 0) { const i = [2, D.first, 1 - D.first].find((k) => S.canRank(h, k)); if (i === undefined || !S.cmd(h.id, { c: 'rank', i })) break; }
       if (h.dead) { this.shop(h, m); m.home = false; return; } if (S.atHome(h)) this.shop(h, m); if (h.dash || h.stunT > 0) return;
-      const see = S.players[h.owner].vis, near = (t, r) => hyp(t.x - h.x, t.y - h.y) < r * T, foes = S.heroes.filter((e) => e.owner !== h.owner && !e.dead && see[S.cell(e.x, e.y)] && near(e, 11)), pals = S.heroes.filter((e) => e.owner === h.owner && !e.dead && near(e, 9)), hp = h.hp / h.max, reach = D.w.range * T;
+      const see = S.players[h.owner].vis, near = (t, r) => hyp(t.x - h.x, t.y - h.y) < r * T, foes = S.heroes.filter((e) => e.owner !== h.owner && !e.dead && S.canSee(h.owner, e) && near(e, 11)), pals = S.heroes.filter((e) => e.owner === h.owner && !e.dead && near(e, 9)), hp = h.hp / h.max, reach = D.w.range * T;
       const tower = S.blds.find((b) => b.owner !== h.owner && b.def.w1 && S.gap(b, h) < b.def.w1.range * T + 18), shielded = tower && S.units.some((u) => !u.hero && u.owner === h.owner && S.gap(tower, u) < tower.def.w1.range * T - 20), hot = tower && (tower.target === h.id || !shielded);
       const might = (l) => l.reduce((n, e) => n + (e.hp + e.sh) / e.max * (1 + e.lvl * 0.16 + e.items.length * 0.1), 0), odds = might(pals) / Math.max(0.01, might(foes.filter((e) => near(e, 9)))) * m.lv.nerve * (tower ? 0.62 : 1), close = foes.filter((e) => S.gap(h, e) < Math.max(reach, 4 * T));
       if (h.recall > 0) { if (foes.some((e) => near(e, 7))) S.cmd(h.id, { c: 'recall' }); else return; }
@@ -80,7 +80,7 @@
     }
     // Shields and healing for whoever needs them.
     help(h, m, foes, pals) {
-      const S = this.sim; h.def.abilities.forEach((a, i) => { if (!a.ally || !S.ready(h, i) || S.rnd() > m.lv.skill + 0.2) return; const r = (a.range || a.radius) * T, l = pals.filter((p) => hyp(p.x - h.x, p.y - h.y) < r), worst = Math.min(...l.map((p) => p.hp / p.max)); if (a.kind === 'nova' ? worst < 0.4 || l.filter((p) => p.hp < p.max * 0.6).length > 1 : a.ally.sh ? foes.length && l.some((p) => S.time - p.lastHit < 1.2 && p.hp < p.max * 0.85) : worst < 0.68) S.cmd(h.id, { c: 'cast', i }); });
+      const S = this.sim; h.def.abilities.forEach((a, i) => { if (!a.ally || !S.ready(h, i) || S.rnd() > m.lv.skill + 0.2) return; const r = (a.range || a.radius) * T, l = pals.filter((p) => hyp(p.x - h.x, p.y - h.y) < r), worst = Math.min(...l.map((p) => p.hp / p.max)); if (a.ally.aspd ? foes.some((e) => S.gap(h, e) < 6 * T) && pals.length >= foes.length && (foes.length > 1 || foes[0].hp < foes[0].max * 0.7) : a.kind === 'nova' ? worst < 0.4 || l.filter((p) => p.hp < p.max * 0.6).length > 1 : a.ally.sh ? foes.length && l.some((p) => S.time - p.lastHit < 1.2 && p.hp < p.max * 0.85) : worst < 0.68) S.cmd(h.id, { c: 'cast', i }); });
     }
     throwAt(h, m, i, a, t) {
       const S = this.sim, d = hyp(t.x - h.x, t.y - h.y), wait = (a.v ? d / a.v : 0) + (a.delay || 0), e = m.lv.aim * T, vx = (t.x - t.px) / K.DT, vy = (t.y - t.py) / K.DT, k = m.lv.skill; return S.cmd(h.id, { c: 'cast', i, x: t.x + vx * wait * k + (S.rnd() - 0.5) * e * 2, y: t.y + vy * wait * k + (S.rnd() - 0.5) * e * 2 });
@@ -91,13 +91,13 @@
       for (const i of [2, 0, 1]) {
         const a = h.def.abilities[i]; if (!S.ready(h, i) || h.dash) continue; const v = S.value(h, i), dmg = v.hit ? v.hit.dmg * 100 / (100 + Math.max(0, v.hit.type === 'magic' ? t.ward : t.armor)) : 0, big = i === 2, worth = !big || t.hp < dmg * 1.5 || (t.hp < t.max * 0.62 && odds > 0.8) || (foes.length > 1 && pals.length > 1 && t.hp < t.max * 0.8); if (!worth) continue;
         switch (a.kind) {
-          case 'line': if (d < Math.min(a.range, 13) * T * 0.92 && (a.stops === 'hero' || !this.blocked(h, t, a))) this.throwAt(h, m, i, a, t); break;
+          case 'line': if (d < Math.min(a.range, 13) * T * 0.92 && (a.stops !== 'any' || !this.blocked(h, t, a))) this.throwAt(h, m, i, a, t); break;
           case 'zone': if (a.follow ? gap < a.radius * T * 0.9 : d < a.range * T) this.throwAt(h, m, i, a, t); break;
           case 'cone': if (d < a.range * T * 0.88) this.throwAt(h, m, i, a, t); break;
           case 'nova': if (a.hit && d < a.radius * T * 0.92) S.cmd(h.id, { c: 'cast', i }); break;
           case 'summon': if (d < a.radius * T * 1.3) S.cmd(h.id, { c: 'cast', i }); break;
           case 'dash': if (a.hit && h.hp > h.max * 0.3 && d < (a.range + a.radius * 0.6) * T && d > (big ? 0 : h.def.w.range * T * 0.6) && (odds > 0.85 || t.hp < dmg * 1.4) && !S.blds.some((b) => b.owner !== h.owner && b.def.w1 && S.gap(b, t) < b.def.w1.range * T && t.hp > dmg)) this.throwAt(h, m, i, a, t); break;
-          case 'self': if (gap < h.def.w.range * T + (a.self.sh ? 2 : 0.5) * T && (!a.self.hot || h.hp < h.max * 0.62)) S.cmd(h.id, { c: 'cast', i }); break;
+          case 'self': if (a.self.stealth) { if (gap > 1.5 * T && gap < 7 * T && odds > 0.8) S.cmd(h.id, { c: 'cast', i }); break; } if (gap < h.def.w.range * T + (a.self.sh ? 2 : 0.5) * T && (!a.self.hot || h.hp < h.max * 0.62)) S.cmd(h.id, { c: 'cast', i }); break;
         }
       }
     }
@@ -121,7 +121,7 @@
     // Would going for this one mean walking under a tower that is free to shoot?
     risky(h, u) { const S = this.sim; return S.blds.some((b) => b.owner !== h.owner && b.def.w1 && S.gap(b, u) < b.def.w1.range * T + 10 && (h.def.w.range < 3 || S.gap(b, h) < b.def.w1.range * T + 20) && S.units.filter((q) => !q.hero && q.owner === h.owner && S.gap(b, q) < b.def.w1.range * T).length < 2); }
     sweep(h, m, near) {
-      const S = this.sim; for (const i of [0, 1]) { const a = h.def.abilities[i]; if (!a.hit || !S.ready(h, i) || S.rnd() > 0.5) continue; const c = near.reduce((p, u) => ({ x: p.x + u.x / near.length, y: p.y + u.y / near.length }), { x: 0, y: 0 }), d = hyp(c.x - h.x, c.y - h.y); if (a.kind === 'zone' && !a.follow && d < a.range * T) S.cmd(h.id, { c: 'cast', i, x: c.x, y: c.y }); else if (a.kind === 'cone' && d < a.range * T * 0.8) S.cmd(h.id, { c: 'cast', i, x: c.x, y: c.y }); else if ((a.kind === 'nova' || a.follow) && d < a.radius * T * 0.7) S.cmd(h.id, { c: 'cast', i }); }
+      const S = this.sim; for (const i of [0, 1]) { const a = h.def.abilities[i]; if (!a.hit || !S.ready(h, i) || S.rnd() > 0.5) continue; const c = near.reduce((p, u) => ({ x: p.x + u.x / near.length, y: p.y + u.y / near.length }), { x: 0, y: 0 }), d = hyp(c.x - h.x, c.y - h.y); if (((a.kind === 'zone' && !a.follow) || (a.kind === 'line' && (a.stops === 'none' || a.bounce))) && d < a.range * T) S.cmd(h.id, { c: 'cast', i, x: c.x, y: c.y }); else if (a.kind === 'cone' && d < a.range * T * 0.8) S.cmd(h.id, { c: 'cast', i, x: c.x, y: c.y }); else if ((a.kind === 'nova' || a.follow) && d < a.radius * T * 0.7) S.cmd(h.id, { c: 'cast', i }); }
     }
 
     // ---- shopping ----
