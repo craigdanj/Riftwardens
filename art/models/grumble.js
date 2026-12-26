@@ -1,18 +1,15 @@
-// Grumble the Boulderfist: a walking wall. Small head, no neck, fists like boulders and a garden on his back.
+// Grumble the Boulderfist: a mountain that got up. Split by glowing cracks, with a ridge of crystal on his back.
 MODEL.grumble=hero((x,y,z)=>{
-  for(const s of[-1,1]){const f=footAt(s,.42,.34,.26);limb(x,y,z,[s*.36,.85,0],[f[0],f[1]+.24,f[2]],[s*.06,0,.1],[.26,.24,.24],SLATE);rock(x-f[0],y-f[1]-.18,z-f[2]-.08,.33,.24,.42,s>0?1:3,ROCK2);U(box(x-f[0],y-f[1]-.42,z-f[2],.29,.07,.29,.04),GOLD);}
-  // hips, a belt with a crystal, and a cloth
-  U(ell(x,y-.98,z,.52,.3,.42),SLATE);U(max(abs(hyp(x/.62,z/.5)-1)*.5-.05,abs(y-1.08)-.1),GOLD);U(box(x,y-.72,z-.44-.06*sin(y*5),.2,.34,.035,.02),CLOTH);if(D<.03&&M===CLOTH&&y<.46)M=GOLD;U((abs(x)/.17+abs(y-1.08)/.17+abs(z-.52)/.12-1)*.08,CRYS);
-  // the body: a boulder of cut stone with glowing cracks
-  rock(x,y-1.72,z+.02,.98,.8,.74,0,ROCK);rock(x-.42,y-1.62,z-.42,.42,.36,.3,2,ROCK2);rock(x+.42,y-1.62,z-.42,.42,.36,.3,4,ROCK2);if(D<.025&&M===ROCK&&z>.1&&abs(noise(x*2.6+3,y*2.6,z*2.6)-.5)<.028)M=RUNE;
-  {const X=x,Y=y-1.36,Z=z-.62;U((abs(X)/.2+abs(Y)/.26+abs(Z)/.14-1)*.1,CRYS);U(max((abs(X)/.27+abs(Y)/.33-1)*.16,abs(Z+.05)-.06),GOLD);}
-  // shoulders with moss, crystals and mushrooms
-  for(const s of[-1,1]){rock(x-s*1.02,y-2.02,z+.02,.5,.44,.48,s>0?5:1,ROCK);moss(x-s*1.0,y-2.4,z,.4,.1,.36);}
-  shard(x,y,z,-1.0,2.25,-.1,-1.3,3.05,-.25,.17,CRYS);shard(x,y,z,-.78,2.25,-.2,-.78,2.85,-.42,.12,CRYS);shard(x,y,z,-1.25,2.2,.1,-1.62,2.7,.12,.1,CRYS);cup(x-.95,y-2.38,z-.1,.42,.24,RED,.3);cup(x-1.22,y-2.33,z+.12,.28,.15,RED);
-  // his back: turf and a sapling
-  leaves(ell(x,y-2.2,z+.5,.62,.28,.36),x,y,z,LEAF2,.7);U(cap(x,y,z,.12,2.3,-.5,.2,2.85,-.55,.05,.03),BARK);leaves(sph(x-.2,y-2.95,z+.55,.2),x,y,z,LEAF,.6);
-  // the head: brow, nose and a jaw too big for it
-  {const[Y,Z]=rot(-.3,y-2.34,z-.56);rock(x,Y,Z,.4,.36,.38,3,ROCK);U(box(x,Y-.17,Z-.31,.36,.075,.12,.05)+(noise(x*6,y*6,z*6)-.5)*.04,ROCK2);for(const s of[-1,1])U(ell(x-s*.17,Y-.015,Z-.375,.105,.075,.05),EYE);rock(x,Y+.08,Z-.42,.1,.12,.12,1,ROCK2);U(box(x,Y+.27,Z-.22,.36,.12,.26,.08)+(noise(x*6,y*6,z*6)-.5)*.04,ROCK2);for(const s of[-1,1])cone(x,Y,Z,s*.24,-.2,.44,s*.26,-.03,.47,.06,IVORY);moss(x,Y-.35,Z+.05,.32,.09,.28);}
-  // arms and fists
-  for(const s of[-1,1]){const h=handAt(s,[1.32,.78,.22],1,1.05);limb(x,y,z,[s*1.05,1.92,0],h,[s*.2,.05,-.12],[.27,.23,.26],SLATE);const[X,Y,Z]=at3(x,y,z,h);if(skip(X,Y,Z,.8))continue;U(max(hyp(X,Z)-.38,abs(Y-.34)-.1),GOLD);U(max(hyp(X,Z)-.35,abs(Y-.34)-.14),CLOTH);rock(X,Y-.02,Z,.47,.43,.47,s>0?0:4,ROCK);for(let i=0;i<4;i++)rock(X-(i-1.5)*.21,Y+.1,Z-.4,.13,.17,.14,i,ROCK2);if(D<.025&&M===ROCK&&abs(noise(X*4+s,Y*4,Z*4)-.5)<.03)M=RUNE;}
-},{rad:36,tall:58,hip:.9});
+  for(const s of[-1,1]){const f=footAt(s,.46,.4,.26);limb(x,y,z,[s*.38,.95,0],[f[0],f[1]+.28,f[2]],[s*.08,0,.12],[.3,.28,.28],SLATE);rock(x-f[0],y-f[1]-.22,z-f[2]-.08,.38,.29,.47,s>0?1:3,ROCK2);rock(x-f[0],y-f[1]-.6,z-f[2]-.14,.25,.22,.2,s>0?2:0,ROCK);U(max(abs(hyp(x-f[0],z-f[2])-.33)-.03,abs(y-f[1]-.44)-.05),BRONZE);}
+  U(ell(x,y-1.02,z,.54,.32,.42),SLATE);put(max(abs(hyp(x/.66,z/.54)-1)*.5-.05,abs(y-1.12)-.13),BRONZE,GOLD,abs(abs(y-1.12)-.11)<.025);strip(x,y,z,0,[[1.14,.5],[.8,.56+abs(WK)*.1],[.32,.55+abs(WK)*.2]],.24,.18,CLOTH,GOLD,{f:.03,rag:.25});U((abs(x)/.2+abs(y-1.12)/.2+abs(z-.56)/.12-1)*.09,CRYS);
+  // the body: cut stone, wide as a gate, with light in the cracks
+  rock(x,y-1.86,z+.04,1.1,.84,.8,0,ROCK);rock(x-.5,y-1.72,z-.42,.5,.42,.34,2,ROCK2);rock(x+.5,y-1.72,z-.42,.5,.42,.34,4,ROCK2);for(let i=0;i<3;i++)rock(x,y-1.42-i*.0,z-.5,.0+.24,.2,.16,i,ROCK2);if(D<.025&&(M===ROCK||M===ROCK2)&&z>-.1&&abs(noise(x*2.3+3,y*2.3,z*2.3)-.5)<.03)M=RUNE;
+  U((abs(x)/.24+abs(y-1.72)/.34+abs(z-.72)/.17-1)*.12,CRYS);put(max((abs(x)/.34+abs(y-1.72)/.45-1)*.2,abs(z-.66)-.07),BRONZE,GOLD,(abs(x)/.34+abs(y-1.72)/.45)>.86);
+  for(const s of[-1,1]){rock(x-s*1.18,y-2.2,z+.02,.62,.52,.58,s>0?5:1,ROCK);put(max(rockd(x-s*1.24,y-2.3,z,.66,.5,.62),-(y-2.42-s*(x-s*1.24)*-.2)),TEAM,GOLD,y<2.5-(s*(x-s*1.24))*.2);moss(x-s*.75,y-2.58,z+.1,.3,.08,.3);}
+  // a ridge of great crystals
+  const C=[[0,2.5,-.5,0,3.65,-.95,.26],[-.42,2.45,-.45,-.72,3.35,-.8,.2],[.42,2.45,-.45,.72,3.3,-.85,.2],[-.85,2.45,-.3,-1.35,3.15,-.5,.16],[.85,2.45,-.3,1.4,3.05,-.5,.16],[-1.4,2.45,0,-1.85,2.95,-.1,.12],[1.4,2.45,0,1.85,2.95,-.1,.12],[.2,2.3,-.75,.25,2.9,-1.25,.15],[-.25,2.2,-.75,-.35,2.7,-1.25,.14]];if(!skip(x,y-2.8,z+.5,2.1))for(const c of C)shard(x,y,z,...c,CRYS);
+  // the head: sunk between the shoulders, a brow like a cliff and a jaw like a drawer
+  {const[Y,Z]=rot(-.22,y-2.42,z-.66);if(!skip(x,Y,Z,.9)){rock(x,Y,Z,.42,.38,.4,3,ROCK);U(box(x,Y-.15,Z-.33,.4,.09,.15,.05)+(noise(x*6,y*6,z*6)-.5)*.05,ROCK2);for(const s of[-1,1]){const[u,v]=rot(s*.28,x-s*.19,Y-.0);U(ell(u,v,Z-.37,.12,.05,.06),EYE);}rock(x,Y+.1,Z-.43,.09,.12,.12,1,ROCK2);U(box(x,Y+.31,Z-.24,.43,.15,.3,.08)+(noise(x*6,y*6,z*6)-.5)*.05,ROCK2);for(let i=-2;i<3;i++)U(box(x-i*.13,Y+.17,Z-.44,.05,.06,.05,.02),BONE);for(const s of[-1,1])cone(x,Y,Z,s*.33,-.24,.45,s*.4,.12,.52,.09,CRYS);for(const s of[-1,1])cone(x,Y,Z,s*.25,.25,.1,s*.42,.68,-.02,.14,ROCK2);}}
+  // arms and fists like siege stones
+  for(const s of[-1,1]){const h=hold(s,[1.5,.98,.35].map((v,i)=>i?v:v*s),s<0?[-1.25,2.75,-.5]:[1.35,1.5,.6],s<0?[-.4,1.15,1.15]:[.9,1.1,1.0],[s*1.1,3.0,.3]);limb(x,y,z,[s*1.2,2.05,0],h,[s*.24,.05,-.16],[.32,.28,.32],SLATE);const[X,Y,Z]=at3(x,y,z,h);if(skip(X,Y,Z,1))continue;put(max(hyp(X,Z)-.46,abs(Y-.42)-.17),TEAM,GOLD,abs(abs(Y-.42)-.15)<.035);rock(X,Y-.0,Z,.56,.5,.56,s>0?0:4,ROCK);for(let i=0;i<4;i++)rock(X-(i-1.5)*.25,Y+.14,Z-.46,.16,.2,.18,i,ROCK2);if(D<.025&&M===ROCK&&abs(noise(X*3+s,Y*3,Z*3)-.5)<.035)M=RUNE;for(let i=0;i<3;i++)shard(X,Y,Z,(i-1)*.24,.12,.4,(i-1)*.3,.3,.85,.09,CRYS);}
+},{rad:52,tall:74,top:64,hip:.9,S:2.6,twist:.7});

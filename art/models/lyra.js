@@ -1,18 +1,23 @@
-// Lyra the Elven Blade Runner: quick and slender, long ears, a braid, a short cloak and a belt full of knives.
+// Lyra the Elven Blade Runner: a hooded hunter in dark leather and leaf-shaped steel, with silver hair and two daggers of light.
 MODEL.lyra=hero((x,y,z)=>{
-  legs(x,y,z,.22,1.15,PINE,PINE,BARK,.135);
-  // tunic of leaves, corset, belt with knives
-  for(let i=0;i<9;i++){const a=i*TAU/9+.2;blade(x,y,z,cos(a)*.17,1.32,sin(a)*.15,cos(a)*.38,.82,sin(a)*.34,.17,i&1?CLOTH:LEAF);}
-  U(sm(ell(x,y-1.38,z,.2,.3,.17),ell(x,y-1.76,z-.02,.29,.24,.21),.14),CLOTH);if(D<.02&&M===CLOTH&&z>0&&abs(x)<.05)M=GOLD;U(max(ell(x,y-1.42,z,.235,.24,.2),abs(y-1.42)-.15),BARK);U(max(abs(hyp(x,z*1.15)-.215)-.04,abs(y-1.24)-.045),GOLD);
-  {const[u,v]=rot(.75,x,y-1.62);U(box(u,v,z-.01,.045,.42,.235,.02),BARK2);if(z>0)for(let i=-1;i<2;i++)U(cap(u,v,z,-.02,i*.17,.23,.03,i*.17+.1,.27,.03,.012),METAL);}
-  cape(x,y,z,2.02,1.05,.27,.46,-.17);
-  // head
-  {const Y=y-2.36,Z=z-.05;U(cap(x,y,z,0,1.9,0,0,2.15,.02,.075,.07),SKIN);U(sm(ell(x,Y,Z,.225,.26,.225),ell(x,Y+.14,Z-.05,.12,.11,.12),.08),SKIN);U(ell(x,Y+.05,Z-.22,.026,.045,.04),SKIN);
-   for(const s of[-1,1]){U(ell(x-s*.09,Y+.0,Z-.2,.052,.045,.03),WHITE);U(ell(x-s*.085,Y+.0,Z-.225,.028,.04,.02),TEAL);const[u,v]=rot(s*.3,x-s*.095,Y-.075);U(box(u,v,Z-.215,.06,.012,.025,.01),GINGER);U(cap(x,Y,Z,s*.2,-.02,-.02,s*.52,.17,-.13,.06,.01),SKIN);U(sph(x-s*.3,Y+.02,Z+.03,.03),GOLD);}
-   U(ell(x,Y+.14,Z-.17,.045,.015,.025),RED);U(max(ell(x,Y-.06,Z+.05,.27,.28,.27),-(Y-.05)+(Z-.02)*.9-.03),BLOND);for(const s of[-1,1])U(cap(x,Y,Z,s*.17,.14,.12,s*.215,-.2,.1,.05,.02),BLOND);
-   const sw=WK*.12+(WK||WL||AIR||AT>0?.3:0);for(let i=0;i<5;i++){const t=i/4;U(sph(x-WK*.05*t,Y-.05+t*.75-sw*t*.5,Z+.28+sw*t,.105-t*.035),BLOND);}U(sph(x-WK*.05,Y+.78-sw*.5,Z+.3+sw,.05),CLOTH);U(max(abs(hyp(x,Z)-.265)-.015,abs(Y-.1-Z*.1)-.02),GOLD);U((abs(x)/.04+abs(Y-.13)/.07+abs(Z-.27)/.04-1)*.03,CRYS);}
-  // shoulders, bracers and a knife in each hand
-  for(const s of[-1,1]){blade(x,y,z,s*.22,2.0,0,s*.52,1.86,-.02,.2,LEAF);blade(x,y,z,s*.24,1.95,.04,s*.48,1.74,.04,.17,CLOTH);}
-  const R=AIR?[-.65,2.4,.2]:AT<0?[-.55,2.35,-.45]:AT>0?[-.1,1.75,.95]:[-.52,1.28,.3+WK*.2],L=AIR?[.65,2.4,.2]:AT<0?[.35,1.65,.55]:AT>0?[.6,1.45,-.35]:[.52,1.28,.3-WK*.2];
-  for(const[s,h]of[[-1,R],[1,L]]){const e=limb(x,y,z,[s*.28,1.9,0],h,[s*.12,-.05,-.1],[.07,.06,.05],SKIN);U(cap(x,y,z,e[0]*.4+h[0]*.6,e[1]*.4+h[1]*.6,e[2]*.4+h[2]*.6,e[0]*.05+h[0]*.95,e[1]*.05+h[1]*.95,e[2]*.05+h[2]*.95,.08,.07),BARK);U(sph(...at3(x,y,z,h),.07),SKIN);if(!(AT>0&&s<0)){const d=AT<0&&s<0?[-.1,.7,-.6]:[s*.15,.25,1];sword(x,y,z,h,d,.62,.085,METAL,RUNE);U(sph(x-h[0]-d[0]*.08,y-h[1]-d[1]*.08,z-h[2]-d[2]*.08,.055),GOLD);}else sword(x,y,z,[h[0]+.02,h[1],h[2]+.3],[.1,0,1],.62,.085,METAL,RUNE);}
-},{rad:30,tall:56,top:47,hip:1.1});
+  greaves(x,y,z,.25,1.25,LEATH,BRONZE,GOLD,.14,.64);
+  // long split coat tails, a corset and a belt
+  for(const s of[-1,1])strip(x,y,z,s*.2,hang(1.36,-.1,1.05,.8),.14,.26,CLOTH,GOLD,{f:.06,rag:.35,k:9});for(const s of[-1,1])strip(x,y,z,s*.2,[[1.32,.17],[1.0,.27+max(0,s*WK)*.25],[.72,.28+max(0,s*WK)*.4]],.1,.05,PINE,GOLD);
+  U(trunk(x,y,z,.33,1.32,2.06,LEATH,.62),LEATH);{const d=max(ell(x,y-1.8,z-.05,.33,.3,.27),-(y-1.62)-abs(x)*.5,y-1.98+abs(x)*.25);put(d,PINE,GOLD,y<1.665-abs(x)*.5||y>1.945-abs(x)*.25);}for(let i=0;i<3;i++)U(max(abs(hyp(x,z*1.12)-.2)-.03,abs(y-1.4-i*.075)-.018),BRONZE);
+  U(max(abs(hyp(x,z*1.12)-.235)-.05,abs(y-1.27)-.05),LEATH);U((abs(x)/.08+abs(y-1.27)/.1+abs(z-.27)/.06-1)*.045,GOLD);
+  // a belt of throwing knives across the chest
+  {const[u,v]=rot(.78,x,y-1.68);U(max(box(u,v,z-.02,.045,.44,.3,.02),-z+.1),LEATH);if(z>.1)for(let i=-1;i<3;i++){U(cap(u,v,z,-.05,i*.13-.03,.31,.07,i*.13+.02,.31,.028,.008),METAL);}}
+  // the cloak and hood
+  strip(x,y,z,0,hang(2.12,-.2,1.35),.26,.58,CLOTH,GOLD,{f:.09,n:10,rag:.32,k:8});
+  {const Y=y-2.44,Z=z-.1;if(!skip(x,Y,Z,.8)){U(cap(x,y,z,0,1.98,.02,0,2.28,.07,.085,.08),SKIN);U(sm(ell(x,Y,Z,.2,.25,.21),ell(x,Y+.15,Z-.06,.1,.1,.11),.1),SKIN);cone(x,Y,Z,0,.05,.19,0,-.05,.255,.035,SKIN);
+   for(const s of[-1,1]){const[u,v]=rot(s*.3,x-s*.088,Y-.0);U(ell(u,v,Z-.182,.052,.022,.03),EYE);U(box(u,v-.045,Z-.188,.07,.01,.03,.01),SNOW);U(cap(x,Y,Z,s*.17,.0,.0,s*.4,.12,-.12,.065,.05),SKIN);U(cap(x,Y,Z,s*.4,.12,-.12,s*.66,.3,-.26,.05,.006),SKIN);}
+   U(ell(x,Y+.135,Z-.175,.045,.014,.02),DRED);
+   const h=max(ell(x,Y-.03,Z+.05,.31,.37,.35),-ell(x,Y+.06,Z-.28,.215,.32,.4));put(h*.9,CLOTH,GOLD,Z>0&&ell(x,Y+.06,Z-.28,.255,.365,.44)<0);cone(x,Y,Z,0,.22,-.12,0,.36,-.62,.2,CLOTH);
+   for(const s of[-1,1]){const w=(WK||WL?.12:0);for(let i=0;i<3;i++)U(cap(x,Y,Z,s*(.17+i*.025),.1-i*.03,.12+i*.02,s*(.27+i*.045),-.5-i*.1+w*.8,.2-i*.02-w*1.6,.05,.02),SNOW);cap(x,Y,Z,s*.05,.2,.2,s*.19,.02,.17,.03)<D&&U(cap(x,Y,Z,s*.05,.2,.2,s*.19,.02,.17,.03,.02),SNOW);}U((abs(x)/.045+abs(Y-.21)/.1+abs(Z-.27)/.04-1)*.035,CRYS);}}
+  U(hyp(hyp(x,z*1.05)-.22,(y-2.13)*.8)-.075,CLOTH);
+  // shoulders like steel leaves
+  for(const s of[-1,1]){for(let i=0;i<3;i++)blade(x,y,z,s*(.2+i*.05),2.12-i*.07,-.02,s*(.82-i*.1),2.2-i*.24,-.1+i*.03,.27-i*.03,i&1?GOLD:BRONZE);}
+  const R=hold(-1,[-.6,1.42,.35],[-.68,2.5,-.42],[-.05,1.75,1.0],[-.72,2.5,.2]),L=hold(1,[.62,1.5,.3],[.3,1.75,.55],[.68,1.5,-.35],[.72,2.5,.2]),dR=aim([.25,.5,.85],[-.2,.75,-.55],[.2,0,1],[-.5,.7,.3]),dL=aim([-.3,.6,.7],[-.3,.5,.8],[.6,.3,-.6],[.5,.7,.3]);
+  for(const[s,h,d]of[[-1,R,dR],[1,L,dL]]){const e=limb(x,y,z,[s*.3,1.96,0],h,[s*.17,-.05,-.13],[.08,.07,.06],SKIN);gaunt(x,y,z,e,h,.085,LEATH,GOLD);
+   const[X,Y,Z]=frame(x,y,z,h,d,[0,.3,1]);if(hyp(X,Y-.3,Z)-.75>D)continue;U(cap(X,Y,Z,0,-.18,0,0,.1,0,.032),LEATH);U(sph(X,Y+.2,Z,.045),GOLD);U(box(X,Y-.11,Z,.035,.03,.13,.015),GOLD);{const c=Z-.16*sin(clamp((Y-.1)/.72)*2.6),w=.1*(1-step(.4,.82,Y))+.004;put(max(abs(X)-mix(.034,.006,clamp(abs(c)/w)),abs(c)-w,.12-Y,Y-.82)*.65,METAL,RUNE,c>w*.15);}}
+},{rad:37,tall:62,top:54,hip:1.25,twist:1.2});

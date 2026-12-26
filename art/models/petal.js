@@ -1,20 +1,18 @@
-// Petal the Sapspitter: a very pretty flower with very round cheeks and a very bad temper.
+// Petal the Sapspitter: still a flower. The kind that eats people.
 MODEL.petal=hero((x,y,z)=>{
-  for(const s of[-1,1]){const f=footAt(s,.21,.3,.24);limb(x,y,z,[s*.17,.75,0],[f[0],f[1]+.14,f[2]],[0,0,.08],[.11,.095,.1],LEAF);U(ell(x-f[0],y-f[1]-.1,z-f[2]-.07,.17,.13,.24),BARK);U(max(hyp(x-f[0],z-f[2])-.15,abs(y-f[1]-.25)-.035),YELLOW);}
-  // a skirt of leaves, a green body and a ribbon
-  for(let i=0;i<10;i++){const a=i*TAU/10+(i&1)*.05,k=AIR?.25:0;blade(x,y,z,cos(a)*.17,1.12,sin(a)*.17,cos(a)*.66,.6+(i&1)*.1+k,sin(a)*.66,.25,i&1?LEAF2:LEAF);}
-  U(sm(ell(x,y-1.0,z,.25,.27,.23),cap(x,y,z,0,1.1,0,0,1.45,0,.17,.13),.1),LEAF2);U(max(abs(hyp(x,z)-.225)-.035,abs(y-1.13)-.055),CLOTH);for(const s of[-1,1]){U(ell(...((u,v)=>[u,v,z+.3])(...rot(s*.45,x-s*.17,y-1.17)),.18,.1,.06),CLOTH);U(cap(x,y,z,0,1.1,-.27,s*.17,.72,-.42-(WK||WL?.12:0),.05,.06),CLOTH);}
-  // the backpack: a jar of sap with a hose to her cheeks
-  {const X=x,Y=y-1.42,Z=z+.36;U(ell(X,Y,Z,.24,.29,.2),AMBER);U(max(hyp(X,Z)-.14,abs(Y-.3)-.05),PLANK);U(max(hyp(X/1.02,Z)-.25,abs(Y+.02)-.03),GOLD);}
-  // head and petals
-  const hy=1.98+(AT<0?.05:0),hz=.06+(AT<0?-.16:AT>0?.2:0);{const[Y,Z]=rot(-.24+(AT<0?-.25:0),y-hy,z-hz);
-   for(let i=0;i<9;i++){const a=i*TAU/9+.17,X=sin(a),V=cos(a);U(max(ell(...((u,v,w)=>{const[p,q]=rot(a,u,v),[m,n]=rot(-.35,q-.62,w+.12);return[p,m,n];})(x,Y,Z),.27,.42,.07),-.0+-9)*.9,i%2?PINK:CLOTH);}
-   for(let i=0;i<7;i++){const a=i*TAU/7;U(ell(...((u,v,w)=>{const[p,q]=rot(a,u,v),[m,n]=rot(-.12,q-.45,w+.18);return[p,m,n];})(x,Y,Z),.22,.34,.06),CREAM);}
-   const puff=AT<0?.09:0;U(sm(ell(x,Y,Z,.42+puff*.5,.39,.37),min(sph(x-.22-puff*.6,Y+.14,Z-.2,.17+puff),sph(x+.22+puff*.6,Y+.14,Z-.2,.17+puff)),.08),YELLOW);
-   eyes(x,Y-.08,Z-.3,.165,.125,{h:1.25,m:BLACK,lid:LEAF,tilt:.42,at:1.15,up:-.1});for(const s of[-1,1])U(ell(x-s*.3,Y+.1,Z-.34-puff*.5,.075,.05,.04),PINK);
-   // the mouth: a pout, a jet, or cheeks full
-   U(cap(x,Y,Z,0,-.12,.36,0,-.11,AT>0?.62:.46,.08,AT>0?.12:.085),AUT);U(sph(x,Y+.11,Z-(AT>0?.7:.52),AT>0?.09:.055),BLACK);if(AT>0||AIR){U(sph(x,Y+.11,Z-.86,.14),AMBER);U(sph(x-.1,Y+.02,Z-1.05,.06),AMBER);}
-   U(cap(x,Y,Z,.05,.36,0,.12,.62,-.02,.03,.02),LEAF);blade(x,Y,Z,.1,.56,0,.38,.72,-.04,.14,LEAF2);}
-  // arms: little leaves for hands, on her hips when nothing is going on
-  for(const s of[-1,1]){const h=AIR||AT?handAt(s,[.42,1.1,.2],0,.7):[s*(.36+abs(WK)*.08),1.02+abs(WK)*.08,.08-s*WK*.3];limb(x,y,z,[s*.15,1.38,0],h,[s*.26,.02,-.06],[.065,.055,.06],LEAF2);U(ell(...at3(x,y,z,h),.11,.09,.12),LEAF);}
-},{rad:26,tall:56,top:46,hip:.8});
+  // roots for legs, twisted and thorny
+  for(const s of[-1,1]){const f=footAt(s,.3,.48,.28),k=limb(x,y,z,[s*.2,.95,0],[f[0],f[1]+.16,f[2]],[s*.08,.04,.16],[.17,.13,.12],PINE,LEAF);for(let i=0;i<4;i++){const a=(i-1.5)*.7;U(cap(x,y,z,f[0],f[1]+.18,f[2],f[0]+sin(a)*.3,f[1]+.03,f[2]+cos(a)*.36,.09,.012),i&1?BARK2:PINE);}cone(x,y,z,...k,k[0]+s*.1,k[1]+.18,k[2]+.22,.07,BONE);cone(x,y,z,f[0]+s*.08,f[1]+.4,f[2],f[0]+s*.3,f[1]+.52,f[2]-.05,.05,BONE);}
+  for(let i=0;i<12;i++){const a=i*TAU/12,k=(WK||WL?.12:0)+(AIR?.3:0);blade(x,y,z,cos(a)*.18,1.32,sin(a)*.18,cos(a)*.76,.72+(i&1)*.16+k,sin(a)*.74,.27,i%3===0?CLOTH:i&1?LEAF:PINE);}
+  // a body of wound vines, a belt, and a heart of hot sap
+  U(sm(ell(x,y-1.35,z,.3,.34,.27),cap(x,y,z,0,1.45,0,0,1.95,.02,.2,.16),.12),LEAF);for(let i=0;i<3;i++){const a=y*5+i*2.1;U(hyp(x-cos(a)*.25*(1-max(0,y-1.5)*.7),z-sin(a)*.23*(1-max(0,y-1.5)*.7))*.62-.045+max(0,abs(y-1.5)-.42),PINE);}put(max(abs(hyp(x,z)-.28)-.05,abs(y-1.25)-.07),LEATH,GOLD,abs(abs(y-1.25)-.055)<.015);U(ell(x,y-1.52,z-.27,.1,.13,.06),AMBER);
+  // tanks of sap on her back
+  for(const s of[-1,1]){const X=x-s*.24,V=y-1.62,Z=z+.4;U(cap(X,V,Z,0,-.22,0,0,.25,0,.17),EMBER);for(const h of[-.34,0,.36])U(max(hyp(X,Z)-.19,abs(V-h)-.045),BRONZE);U(cap(X,V,Z,0,.4,0,s*-.16,.75,.25,.05),LEATH);}
+  // the head: two rings of blades for petals round a mouth full of teeth
+  const hy=2.4+(AT<0?.05:0),hz=.12+(AT<0?-.2:AT>0?.26:0),open=AT>0||AIR?.17:.0;{const[Y,Z]=rot(-.2+(AT<0?-.3:0),y-hy,z-hz);if(!skip(x,Y,Z,1.45)){
+   for(let r=0;r<2;r++)for(let i=0;i<11;i++){const a=(i+r*.5)*TAU/11,c=cos(a),s=sin(a),L=r?1.0:1.24,b=[s*.3,c*.3,-.06-r*.03],e=[s*L,c*L,(r?.2:-.18)-(AT<0?.25:0)+(AT>0?-.12:0)];if(hyp(x-s*.7,Y-c*.7,Z)-.75>D)continue;blade(x,Y,Z,...b,...e,r?.27:.33,r?PINK:TEAM);if(D<.02&&(M===PINK||M===TEAM)){const t=x*s+Y*c;if(t>L*.8)M=r?DRED:GOLD;}}
+   U(ell(x,Y,Z,.46,.44,.36),BARK2);{const n=ell(x,Y,Z-.06,.44,.42,.36),q=fr(x*7+Y*3.5,1),w=fr(Y*7,1);U(n-.02*max(0,1-hyp(q,w)*2.4),YELLOW);}
+   for(const s of[-1,1]){const[u,v]=rot(s*.48,x-s*.19,Y-.12);U(ell(u,v,Z-.36,.15,.085,.1),BLACK);U(ell(u,v,Z-.41,.115,.052,.07),EMBER);U(ell(u,v,Z-.475,.022,.05,.02),BLACK);blade(x,Y,Z,s*.04,.14,.43,s*.46,.36,.3,.15,PINE);}
+   {const o=.13+open,V=Y+.19+open*.3-x*x*.7;U(max(ell(x,V,Z-.34,.33,o,.16)),DRED);U(ell(x,V,Z-.42,.26,o*.72,.12),BLACK);for(let i=0;i<7;i++){const X=(i-3)*.088,k=1-abs(i-3)*.14;cone(x,V,Z,X,o*.92*k,.46,X,o*.92*k-.15*k,.5,.045,BONE);cone(x,V,Z,X+.04,-o*.92*k,.46,X+.04,-o*.92*k+.13*k,.5,.04,BONE);}if(open){U(sph(x,V,Z-.62,.16),AMBER);U(sph(x+.06,V-.05,Z-.95,.11),EMBER);cone(x,V,Z,0,0,.6,0,.05,1.4,.13,AMBER);}else cone(x,V,Z,.1,-.1,.47,.11,-.34,.48,.03,AMBER);}}}
+  // arms of thorn vine with claws
+  for(const s of[-1,1]){const h=hold(s,[s*.78,1.32,.42],s<0?[-.85,2.2,-.4]:[.75,1.6,.5],s<0?[-.3,1.6,.95]:[.85,1.5,.2],[s*.85,2.5,.3]),e=limb(x,y,z,[s*.2,1.82,0],h,[s*.3,.1,-.12],[.1,.085,.1],LEAF,PINE);for(let i=0;i<3;i++){const t=.25+i*.3;cone(x,y,z,mix(e[0],h[0],t),mix(e[1],h[1],t),mix(e[2],h[2],t),mix(e[0],h[0],t)+s*.2,mix(e[1],h[1],t)+.12,mix(e[2],h[2],t)-.06,.05,BONE);}for(let k=0;k<4;k++){const a=(k-1.5)*.5;blade(x,y,z,...h,h[0]+sin(a)*.3,h[1]-.16+abs(a)*.1,h[2]+.34,.12,k&1?LEAF:PINE);}for(let i=0;i<2;i++)blade(x,y,z,s*.12,1.98,0,s*(.66-i*.16),2.02-i*.24,-.08,.2,i?LEAF:PINE);}
+},{rad:44,tall:74,top:62,hip:.95,twist:.8});

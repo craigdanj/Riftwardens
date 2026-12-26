@@ -1,16 +1,17 @@
-// Patch the Patchbot: a hovering first-aid robot with a lamp on its forehead and a tank of something green.
+// Patch the Patchbot: a combat medic. White armour, a hard blue stare, and two paddles that restart hearts or stop them.
 MODEL.patch=hero((x,y,z,p)=>{
-  // the jet it floats on
-  U(max(hyp(x,z)-mix(.2,.34,clamp((.72-y)/.3)),abs(y-.6)-.13),METAL);U(max(hyp(x,z)-.27,abs(y-.46)-.03),RUNE);for(let i=0;i<2;i++)U(ell(x,y-.34+i*.16,z,.2-i*.07,.07,.2-i*.07),RUNE);
-  // a body like an egg, a stripe, and a green cross
-  const Y=y-1.3;U(sm(ell(x,Y,z,.56,.6,.5),ell(x,Y+.2,z,.5,.42,.46),.1),IVORY);if(D<.03&&M===IVORY){if(abs(Y+.26)<.09)M=CLOTH;else if(abs(Y+.26)<.115)M=GOLD;}{const X=x,V=Y-.12;if(z>0){const d=min(max(abs(X)-.075,abs(V)-.2),max(abs(X)-.2,abs(V)-.075));if(D<.03&&M===IVORY&&d<.045)M=d<0?LEAF2:SLATE;}}
-  for(const s of[-1,1])U(max(hyp(Y-.12,z)-.17,abs(x-s*.53)-.09),METAL);
-  // the tank on its back, bubbling
-  U(cap(x,Y,z,0,-.2,-.58,0,.4,-.58,.23),TEAL);for(const h of[-.3,.1,.5])U(max(hyp(x,z+.58)-.255,abs(Y-h)-.05),METAL);for(let i=0;i<4;i++)U(sph(x-(hash(i,p,3)-.5)*.2,Y+.12-i*.12,z+.8,.045),WHITE);U(cap(x,Y,z,.1,.6,-.55,.32,.72,-.2,.045),CLOTH);
-  // head: a screen with a smile, a nurse's cap and a lamp
-  {const[H,Z]=rot(-.2,y-2.2,z-.08);U(max(hyp(x,z)-.17,abs(y-1.88)-.08),SLATE);U(box(x,H,Z,.48,.34,.36,.2),IVORY);U(box(x,H-.0,Z-.3,.39,.25,.1,.12),SCREEN);const blink=0;for(const s of[-1,1]){if(AT>0||AIR){const[u,v]=rot(s*.6,x-s*.17,H-.07);U(box(u,v,Z-.4,.08,.025,.02,.01),EYE);}else U(ell(x-s*.17,H-.06,Z-.395,.062,.085,.025),EYE);U(max(hyp(H,Z)-.17,abs(x-s*.5)-.06),CLOTH);U(sph(x-s*.56,H,Z,.07),GOLD);}{const r=hyp(x,H+.04);U(max(abs(r-.12)-.022,H+.08,abs(Z-.4)-.02),EYE);}
-   U(max(box(x,H-.42,Z+.03,.34,.14,.26,.06),-9),WHITE);{const d=min(max(abs(x)-.035,abs(H-.42)-.09),max(abs(x)-.09,abs(H-.42)-.035));U(max(d,abs(Z-.24)-.02),RED);}U(max(abs(max(abs(x)-.35,abs(Z+.03)-.27))-.02,abs(H-.31)-.03),CLOTH);U(cap(x,H,Z,.32,.3,0,.42,.62,-.02,.022),METAL);U(sph(x-.42,H-.66,Z+.02,.075),AMBER);}
-  // arms: a shock paddle in the right hand, a wrench in the left
-  for(const s of[-1,1]){const h=handAt(s,[.86,1.05,.35],AIR,.85);limb(x,y,z,[s*.58,1.42,0],h,[s*.18,-.08,-.08],[.075,.07,.07],SLATE);const[X,V,Z]=at3(x,y,z,h);U(sph(X,V,Z,.13),METAL);U(max(hyp(X,V)-.15,abs(Z+.05)-.05),CLOTH);if(s<0){U(cap(X,V,Z,0,0,.08,0,0,.26,.055),RED);U(box(X,V,Z-.34,.2,.2,.06,.04),METAL);U(box(X,V,Z-.42,.16,.16,.025,.02),COPPER);if(AT>0||AIR)for(let i=0;i<6;i++){const a=i*TAU/6;shard(X,V,Z,cos(a)*.08,sin(a)*.08,.44,cos(a)*.34,sin(a)*.34,.72,.05,RUNE);}U(cap(x,y,z,h[0],h[1]-.05,h[2],-.2,1.1,-.6,.025),BLACK);}
-   else{const[u,v]=rot(AT?.2:.5,Z,V);U(cap(X,v,u,0,-.2,0,0,.42,0,.05),METAL);U(max(abs(hyp(X,v-.55)-.12)-.05,abs(u)-.05,-(-v+.55+abs(X)*1.6-.02)),METAL);}}
-},{rad:29,tall:56,top:49,hip:1.2,lift:.12,lean:.8});
+  // the engine it floats on
+  U(max(hyp(x,z)-mix(.2,.42,clamp((.95-y)/.36)),abs(y-.78)-.18),STEEL);for(let i=0;i<8;i++){const a=i*TAU/8,X=x-cos(a)*.33,Z=z-sin(a)*.33,[u,v]=rot(a,X,Z);U(box(v,y-.76,u,.025,.2,.07,.01),BRONZE);}U(max(hyp(x,z)-.33,abs(y-.6)-.03),EYE);cone(x,y,z,0,.6,0,-0,.02,-(swing()-.16)*.6,.24,EYE);for(const s of[-1,1]){U(cap(x,y,z,s*.38,1.15,-.2,s*.5,.62,-.32,.14,.1),SILK);U(sph(x-s*.51,y-.54,z+.34,.085),EYE);cone(x,y,z,s*.51,.52,-.34,s*.55,.18,-.4-(swing()-.16)*.4,.08,EYE);}
+  // chest: plates over a dark frame, and a cross that shines
+  const Y=y-1.62;U(sm(ell(x,Y+.22,z,.36,.36,.3),ell(x,Y-.16,z,.52,.36,.36),.14),STEEL);{const d=max(sm(ell(x,Y-.14,z-.04,.6,.42,.44),ell(x,Y+.2,z-.05,.4,.4,.34),.14),abs(x)*.5-Y-.42,Y-.34);put(d,SILK,GOLD,abs(x)*.5-Y-.42>-.04||Y>.29);if(D===d&&M===SILK){if(abs(abs(x)-.36)<.022)M=STEEL;else if(abs(x)>.36&&Y<.1)M=TEAM;}{const V=Y-.04,c=min(max(abs(x)-.07,abs(V)-.21),max(abs(x)-.21,abs(V)-.07));U(max(c-.045,abs(z-.42)-.07),STEEL);U(max(c,abs(z-.45)-.07),SICK);}}
+  for(let i=0;i<3;i++)U(max(abs(hyp(x,z*1.1)-.3+i*.02)-.035,abs(y-1.2-i*.08)-.025),METAL);
+  // a pack of healing tanks
+  for(const s of[-1,1]){const X=x-s*.27,V=Y-.15,Z=z+.52;U(cap(X,V,Z,0,-.32,0,0,.42,0,.18),SICK);for(const h of[-.45,-.02,.5])U(max(hyp(X,Z)-.21,abs(V-h)-.07),h?SILK:TEAM);U(cap(X,V,Z,0,.55,0,s*.3,.62,.35,.045),STEEL);}
+  for(const s of[-1,1]){pauldron(x,y,z,s,[.66,2.02,0],.36,2,SILK,GOLD);{const[u,v]=rot(s*.4,x-s*.76,y-2.24),c=min(max(abs(u)-.035,abs(z)-.12),max(abs(u)-.12,abs(z)-.035));U(max(c,abs(v)-.06),DRED);}}
+  // the head: a helmet with one wide visor, a crest and aerials
+  {const H=y-2.42,Z=z-.1;if(!skip(x,H,Z,1)){U(max(hyp(x,z)-.18,abs(y-2.12)-.12),STEEL);U(sm(ell(x,H-.03,Z+.02,.34,.33,.36),box(x,H+.16,Z-.08,.22,.12,.22,.08),.1),SILK);U(max(ell(x,H-.0,Z-.05,.33,.24,.36),-Z+.06),BLACK);{const a=abs(x)*.42;put(max(ell(x,H-.0,Z-.07,.325,.235,.355),abs(H-.03-a*.6)-.05,abs(x)-.27,-Z+.1),EYE);}U(max(box(x,H+.2,Z-.23,.13,.07,.12,.04),-9),STEEL);for(let i=-1;i<2;i++)U(box(x-i*.07,H+.2,Z-.35,.015,.045,.02,.006),EYE);
+   put(max(box(x,H-.26,Z+.05,.06,.18,.36,.05),-9),TEAM,GOLD,abs(x)>.045);for(const s of[-1,1]){U(max(hyp(H,Z+.02)-.15,abs(x-s*.35)-.06),TEAM);U(max(hyp(H,Z+.02)-.08,abs(x-s*.41)-.03),EYE);shard(x,H,Z,s*.38,.05,-.05,s*.56,.72,-.3,.07,s>0?SILK:TEAM);}{const V=H-.3,c=min(max(abs(x)-.03,abs(V)-.085),max(abs(x)-.085,abs(V)-.03));U(max(c,abs(Z-.31)-.06),DRED);}}}
+  // arms and paddles
+  for(const s of[-1,1]){const h=hold(s,[s*1.0,1.42,.5],s<0?[-.95,2.4,-.4]:[.8,1.8,.6],s<0?[-.35,1.85,1.15]:[.95,1.6,.2],[s*.85,2.75,.35]),e=limb(x,y,z,[s*.64,1.96,0],h,[s*.2,-.1,-.14],[.13,.12,.09],STEEL);gaunt(x,y,z,e,h,.12,SILK,TEAM,STEEL);const[X,V,Z]=at3(x,y,z,h);if(skip(X,V,Z-.3,.9))continue;U(cap(X,V,Z,0,0,.1,0,0,.32,.07),STEEL);put(max(hyp(X,V)-.27,abs(Z-.38)-.06),STEEL,GOLD,hyp(X,V)>.235);U(max(hyp(X,V)-.17,abs(Z-.42)-.05),EYE);U(max(abs(hyp(X,V)-.21)-.012,abs(Z-.44)-.03),BRONZE);
+   for(let i=0;i<(AT>0||AIR?7:3);i++){const a=i*2.1+p,l=AT>0||AIR?.5:.2;let A=[cos(a)*.1,sin(a)*.1,.45],B=[cos(a+.5)*l*.6,sin(a+.5)*l*.6,.5+l*.35],C=[cos(a+.2)*l,sin(a+.2)*l,.5+l*.8];U(cap(X,V,Z,...A,...B,.022,.016),EYE);U(cap(X,V,Z,...B,...C,.016,.003),EYE);}}
+},{rad:43,tall:68,top:60,hip:1.2,lift:.14,lean:.8,twist:.8});

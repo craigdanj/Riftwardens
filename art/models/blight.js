@@ -1,19 +1,20 @@
-// Blight the Plague Dragon: a squat green dragon full of glowing boils, with torn wings and a very bad cough.
+// Blight the Plague Dragon: long, ragged and cruel, with rot glowing through the cracks in his hide.
 MODEL.blight=hero((x,y,z)=>{
-  const c=AT<0?.05:0,Y=y-(AIR?.35:0),flap=AIR?1:AT<0?.6:AT>0?.35:WK*.1;
-  trot(x,Y+(AIR?.1:0),z,.8,.5,.36,.24,VENOM,NIGHT);for(const s of[-1,1])for(const f of[1,-1])if(!AIR&&!AT){const u=max(0,s*f*WL)*.22,Z=f*.5+s*f*WK*.36+.03;for(let i=-1;i<2;i++)cone(x,y,z,s*.36+i*.08,.1+u,Z+.16,s*.36+i*.1,.03+u,Z+.34,.045,BONE);}
-  // body: a fat belly with plates, spots and glowing boils
-  U(sm(sm(ell(x,Y-1.05,z-.3,.46,.46,.5),ell(x,Y-1.0,z+.35,.5,.48,.55),.2),cap(x,Y,z,0,1.25,.55,0,1.75+c,.85,.29,.2),.2),VENOM);if(D<.03&&M===VENOM){if(noise(x*4,y*4,z*4)>.7)M=PINE;if((Y<.8&&abs(x)<.32)||(z>.6&&z-Y*.42>.35&&abs(x)<.2))M=abs(fr(Y+z*.4,.14))<.02?NIGHT:BLOND;}
-  for(let i=0;i<7;i++){const q=[[.4,1.25,.2],[-.42,1.2,.0],[.46,1.1,-.45],[-.47,1.05,-.5],[.27,1.45,-.25],[-.25,1.45,-.5],[-.3,1.4,.45]][i];U(sph(...at3(x,Y,z,q),.1+(i%3)*.025),SICK);tor(x-q[0],Y-q[1]+.02,z-q[2],.12,.03,PINE);}
-  // spikes down the back, tail with a sting
-  for(let i=0;i<8;i++){const t=i/7;cone(x,Y,z,0,1.85-t*.5+(t<.3?-.1*t:0),.6-t*1.35,0,2.13-t*.52,.38-t*1.4,.1,NIGHT);}
-  {const w=WK*.2,a=[0,1.0,-.8],b=[w*.5+.1,.62,-1.3],d=[w+.3,.5,-1.75],e=[w*1.3+.45,.85,-2.05];U(cap(x,Y,z,...a,...b,.3,.2),VENOM);U(cap(x,Y,z,...b,...d,.2,.12),VENOM);U(cap(x,Y,z,...d,...e,.12,.07),VENOM);shard(x,Y,z,...e,e[0]+.12,e[1]+.42,e[2]+.05,.12,SICK);}
-  // wings: three long fingers with ragged skin between them
-  for(const s of[-1,1]){const S=[s*.3,1.4,-.05],E=[s*(.85+flap*.05),2.05+flap*.35,-.3],F=[[s*(1.75-flap*.1),1.95+flap*1.0,-.45],[s*(1.65-flap*.05),1.4+flap*.75,-.85],[s*1.15,.95+flap*.45,-1.05]];if(hyp(x-s*1.0,Y-1.7-flap*.3,z+.45)-1.35>D)continue;U(cap(x,Y,z,...S,...E,.12,.08),VENOM);for(const f of F)U(cap(x,Y,z,...E,...f,.06,.02),VENOM);cone(x,Y,z,...E,E[0]+s*.03,E[1]+.28,E[2]+.08,.06,BONE);
-    for(const[a,b]of[[F[0],F[1]],[F[1],F[2]],[F[2],[s*.3,1.15,-.55]]]){const A=[a[0]-E[0],a[1]-E[1],a[2]-E[2]],B=[b[0]-E[0],b[1]-E[1],b[2]-E[2]],n=norm(cross(A,B)),P=[x-E[0],Y-E[1],z-E[2]],h=dot(P,n),aa=dot(A,A),bb=dot(B,B),ab=dot(A,B),pa=dot(P,A),pb=dot(P,B),k=aa*bb-ab*ab,u=(bb*pa-ab*pb)/k,v=(aa*pb-ab*pa)/k,e=u+v,lim=.93-.2*sin(clamp(v/max(e,.01))*Math.PI)+.05*noise(x*9,y*9,z*9);U(max(abs(h)-.018,-u*.9,-v*.9,(e-lim)*.8)*.75,CLOTH);if(D<.02&&M===CLOTH&&e>lim-.07)M=NIGHT;}}
-  // head: a long jaw, horns, and something dripping
-  {const X=x,V=Y-2.02-c,Z=z-1.05-(AT>0?.18:0),open=AT>0||AIR?.3:.05;if(!skip(X,V,Z,1.1)){U(cap(x,Y,z,0,1.65+c,.8,0,1.98+c,1.0+(AT>0?.15:0),.21,.19),VENOM);U(sm(ell(X,V,Z,.29,.25,.3),cap(X,V,Z,0,-.02,.25,0,-.04,.55,.18,.14),.1),VENOM);U(cap(X,V,Z,0,-.16,.1,0,-.19-open,.48,.13,.1),VENOM);if(open>.1)U(ell(X,V+.17,Z-.36,.1,.09,.17),SICK);
-    for(const s of[-1,1]){const[u,v]=rot(s*.35,X-s*.18,V-.08);U(ell(u,v,Z-.19,.075,.055,.07),SICK);U(ell(u-s*.02,v,Z-.25,.016,.05,.02),BLACK);U(box(u,v-.075,Z-.19,.11,.035,.09,.03),PINE);U(cap(X,V,Z,s*.17,.17,-.08,s*.32,.38,-.35,.085,.055),BONE);U(cap(X,V,Z,s*.32,.38,-.35,s*.3,.68,-.5,.055,.008),BONE);cone(X,V,Z,s*.25,-.04,-.1,s*.5,.02,-.3,.09,PINE);U(ell(X-s*.07,V-.09,Z-.64,.03,.03,.03),BLACK);for(let i=0;i<3;i++)cone(X,V,Z,s*.11,-.12,.6-i*.13,s*.115,-.25,.61-i*.13,.032,BONE);}
-    U(cap(X,V,Z,.06,-.22-open,.5,.07,-.42-open,.52,.03,.015),SICK);}}
-  U(max(hyp(hyp(x,z-.62)-.28,(Y-1.52)*.8)-.075,-9),CLOTH);U((abs(x)/.09+abs(Y-1.42)/.13+abs(z-.95)/.07-1)*.05,GOLD);
-},{rad:46,tall:60,top:48,hip:9,S:2.6,size:17});
+  const c=AT<0?.12:AT>0?-.1:0,Y=y-(AIR?.45:0)-abs(WL)*.04,flap=AIR?1:AT<0?.75:AT>0?.3:.25+WK*.12;
+  trot(x,Y+(AIR?.1:0),z,.92,.6,.4,.26,VENOM,NIGHT);
+  {const d=sm(sm(ell(x,Y-1.22,z-.35,.48,.52,.56),ell(x,Y-1.1,z+.45,.42,.44,.6),.22),cap(x,Y,z,0,1.4,.6,0,1.95+c,.95,.34,.22),.2);U(d,VENOM);if(D===d){const v=(Y<.95&&abs(x)<.3)||(z>.45&&z-Y*.45>.28&&abs(x)<.24);if(v)M=abs(fr(Y+z*.4,.13))<.02?NIGHT:BONE;else if(abs(noise(x*3.2+2,y*3.2,z*3.2)-.5)<.022)M=SICK;else if(noise(x*3+9,y*3,z*3)>.64)M=PINE;}}
+  for(let i=0;i<7;i++){const q=[[.42,1.45,.2],[-.44,1.38,0],[.42,1.25,-.5],[-.42,1.2,-.6],[.24,1.68,-.2],[-.22,1.62,-.55],[-.3,1.62,.45]][i];U(sph(...at3(x,Y,z,q),.09+(i%3)*.035),SICK);}
+  // jagged spines down neck and back; a tail that ends in a blade
+  for(let i=0;i<12;i++){const t=i/11,h=t<.3?2.25+c*.8-t*1.7:1.74-(t-.3)*.75,q=t<.3?.85-t*1.9:.28-(t-.3)*1.65;shard(x,Y,z,0,h-.1,q,0,h+.42-abs(t-.35)*.25,q-.3,.11,i&1?NIGHT:BONE);}
+  {const w=WK*.25,P=[[0,1.15,-.9],[w*.5+.12,.8,-1.45],[w+.35,.55,-1.95],[w*1.4+.62,.8,-2.35]];for(let i=0;i<3;i++)U(cap(x,Y,z,...P[i],...P[i+1],[.33,.21,.13][i],[.21,.13,.08][i]),VENOM);const e=P[3];blade(x,Y,z,...e,e[0]+.28,e[1]+.62,e[2]-.25,.34,NIGHT);shard(x,Y,z,...e,e[0]+.1,e[1]+.3,e[2]-.05,.1,SICK);for(let i=0;i<4;i++){const t=i/3;cone(x,Y,z,w*t*.9+.33*t,1.4-t*.68,-1.05-t*.9,w*t*.9+.33*t,1.75-t*.75,-1.3-t*.9,.08,NIGHT);}}
+  // great torn wings
+  for(const s of[-1,1]){const S=[s*.3,1.65,.0],E=[s*(.95+flap*.05),2.35+flap*.5,-.15],F=[[s*(2.35-flap*.25),2.35+flap*1.05,-.3],[s*(2.15-flap*.1),1.5+flap*.95,-.85],[s*1.6,1.02+flap*.65,-1.2],[s*.95,.95+flap*.3,-1.2]];if(hyp(x-s*1.35,Y-1.85-flap*.4,z+.5)-1.75>D)continue;U(cap(x,Y,z,...S,...E,.17,.1),VENOM);for(const f of F)U(cap(x,Y,z,...E,...f,.07,.018),VENOM);U(cap(x,Y,z,...E,E[0]+s*.02,E[1]+.42,E[2]+.2,.08,.006),BONE);for(const f of F.slice(0,3))cone(x,Y,z,...f,f[0]*1.06,f[1]-.02,f[2]*1.12,.04,BONE);
+    for(const[a,b]of[[F[0],F[1]],[F[1],F[2]],[F[2],F[3]],[F[3],[s*.32,1.3,-.55]]]){const A=[a[0]-E[0],a[1]-E[1],a[2]-E[2]],B=[b[0]-E[0],b[1]-E[1],b[2]-E[2]],n=norm(cross(A,B)),P=[x-E[0],Y-E[1],z-E[2]],h=dot(P,n);if(abs(h)>D+.1)continue;const aa=dot(A,A),bb=dot(B,B),ab=dot(A,B),pa=dot(P,A),pb=dot(P,B),k=aa*bb-ab*ab,u=(bb*pa-ab*pb)/k,v=(aa*pb-ab*pa)/k,e=u+v,lim=.95-.24*sin(clamp(v/max(e,.01))*Math.PI)+.12*(noise(x*7,y*7,z*7)-.5),hole=noise(x*3.1+s*4,y*3.1,z*3.1)>.76&&e>.45?.05:-9;put(max(abs(h)-.02,-u*.9,-v*.9,(e-lim)*.8,hole)*.7,CLOTH,NIGHT,e>lim-.06||abs(noise(x*4,y*4,z*4)-.5)<.02);}}
+  // the head: a crown of horns, a long jaw full of teeth, green fire in the throat
+  {const X=x,V=Y-2.2-c,Z=z-1.25-(AT>0?.25:0),open=AT>0||AIR?.36:.13;if(!skip(X,V,Z,1.4)){U(cap(x,Y,z,0,1.85+c,.88,0,2.15+c,1.18+(AT>0?.2:0),.25,.21),VENOM);U(sm(ell(X,V,Z,.27,.23,.32),cap(X,V,Z,0,-.0,.25,0,-.07,.78,.17,.11),.1),VENOM);U(cap(X,V,Z,0,-.16-open*.2,.05,0,-.17-open,.66,.13,.075),VENOM);U(ell(X,V+.12+open*.45,Z-.36,.1,.05+open*.28,.3),SICK);
+    for(const s of[-1,1]){const[u,v]=rot(s*.42,X-s*.17,V-.06);U(ell(u,v,Z-.22,.075,.035,.075),SICK);U(cap(X,V,Z,s*.08,.1,.45,s*.27,.17,.02,.06,.05),VENOM);
+      const P=[[.17,.17,-.1],[.36,.36,-.42],[.42,.72,-.72],[.3,1.05,-.72]];for(let i=0;i<3;i++)U(cap(X,V,Z,s*P[i][0],P[i][1],P[i][2],s*P[i+1][0],P[i+1][1],P[i+1][2],[.12,.095,.06][i],[.095,.06,.006][i]),BONE);cone(X,V,Z,s*.22,.0,-.15,s*.56,.1,-.5,.09,BONE);cone(X,V,Z,s*.2,-.12,-.08,s*.46,-.18,-.38,.075,BONE);U(ell(X-s*.055,V-.0,Z-.87,.025,.025,.03),BLACK);for(let i=0;i<5;i++){cone(X,V,Z,s*.1,-.09,.78-i*.12,s*.105,-.25+(i&1)*.05,.8-i*.12,.036,BONE);if(i<4)cone(X,V,Z,s*.075,-.14-open,.62-i*.12,s*.08,.0-open,.64-i*.12,.03,BONE);}}
+    cone(X,V,Z,0,.03,.75,0,.24,.82,.06,BONE);for(let i=0;i<3;i++)cone(X,V,Z,(i-1)*.05,-.24-open,.5-i*.1,(i-1)*.05,-.5-open-i*.05,.5-i*.1,.035,SICK);}}
+  // collar with the team's colour
+  {const[u,v]=rot(-.6,z-.72,Y-1.72);put(max(abs(hyp(x,u)-.33)-.05,abs(v)-.1),TEAM,GOLD,abs(abs(v)-.08)<.022);for(let i=0;i<5;i++){const a=(i-2)*.6+Math.PI/2;cone(x,v,u,cos(a)*.35,0,sin(a)*.35,cos(a)*.58,.03,sin(a)*.58,.07,STEEL);}}
+},{rad:58,tall:78,top:58,hip:9,S:2.5,size:16});

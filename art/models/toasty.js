@@ -1,17 +1,19 @@
-// Toasty the Toaster: chrome, two slots, four settings and oven gloves.
+// Toasty the Toaster: a kitchen appliance that went to war. Riveted chrome, a furnace grin and spiked fists.
 MODEL.toasty=hero((x,y,z)=>{
-  for(const s of[-1,1]){const f=footAt(s,.36,.36,.26);limb(x,y,z,[s*.32,.72,0],[f[0],f[1]+.18,f[2]],[0,0,.1],[.12,.11,.11],SLATE);for(let i=0;i<3;i++)U(max(hyp(x-mix(s*.32,f[0],.3+i*.2),z-mix(0,f[2],.3+i*.2)-.06)-.15,abs(y-mix(.72,f[1]+.18,.3+i*.2))-.025),METAL);U(ell(x-f[0],y-f[1]-.1,z-f[2]-.09,.22,.16,.32),RED);U(max(ell(x-f[0],y-f[1]-.1,z-f[2]-.09,.24,.18,.34),y-f[1]-.06),IVORY);}
-  // the body, round shouldered chrome with a red-hot inside
-  const Y=y-1.42;{const d=box(x,Y,z,.78,.66,.5,.26);U(max(d,-box(x,Y-.62,z-.17,.52,.4,.085,.03),-box(x,Y-.62,z+.17,.52,.4,.085,.03)),METAL);if(D<.02&&M===METAL&&Y>.2&&abs(d)>.06)M=LAVA;for(const s of[-1,1])U(box(x,Y-.36,z-s*.17,.5,.03,.07,.02),LAVA);U(box(x,Y+.56,z,.82,.12,.54,.08),CLOTH);if(D<.02&&M===CLOTH&&Y>-.5)M=GOLD;U(max(box(x,Y,z,.795,.5,.515,.27),abs(abs(x)-.62)-.05),CLOTH);}
-  // toast, higher when he attacks
-  for(const s of[-1,1]){const h=AIR?1.12:AT>0?1.0:AT<0?.5:.66+(s>0?.05:-.05)+abs(WL)*.06,a=AIR||AT>0?s*.16:s*.05,[u,v]=rot(a,x-s*(AIR?.12:.0),Y-h),Z=z-s*.17;U(min(box(u,v+.06,Z,.4,.3,.055,.05),max(hyp(u*.92,v-.14)-.42,abs(Z)-.055,-v+.02)),AUT);if(D<.02&&M===AUT&&max(abs(u)-.31,abs(v+.02)-.27)<0&&abs(Z)>.045)M=SAND;if(s<0&&D<.02&&M===SAND&&(max(abs(u)-.13,abs(v-.0)-.12))*1<0&&Z<0)M=YELLOW;}
-  // face on the front: eyes, eyebrows of soot and a grille for a grin
-  eyes(x,Y-.1,z-.5,.24,.17,{h:1.1,m:BLACK,up:.05});for(const s of[-1,1]){const[u,v]=rot(s*.32+(AT>0?s*.2:0),x-s*.25,Y-.35);U(box(u,v,z-.53,.18,.045,.05,.03),BLACK);U(ell(x-s*.52,Y+.12,z-.47,.11,.08,.05),PINK);}
-  {const q=Y+.24+cos(x*4)*-.0+x*x*-.35,o=AT>0||AIR?.17:.1;U(max(abs(x)-.34,abs(q)-o,abs(z-.5)-.04),LAVA);for(let i=-3;i<4;i++)U(max(abs(x-i*.1)-.018,abs(q)-o,abs(z-.52)-.035),METAL);U(max(abs(max(abs(x)-.34,abs(q)-o))-.028,abs(z-.51)-.035),COPPER);}
-  // the lever and the dial at his side
-  U(box(x-.8,Y-.1,z,.02,.34,.05,.01),BLACK);U(box(x-.9,Y-(AT?-.18:.18),z,.12,.06,.11,.03),RED);U(max(hyp(Y+.12,z)-.15,abs(x+.8)-.07),GOLD);U(box(x+.88,Y+.05,z,.02,.08,.025,.01),RED);
-  // the cable for a tail
-  {const w=WK*.2;U(cap(x,y,z,0,.95,-.5,w,.6,-.95,.05),BLACK);U(cap(x,y,z,w,.6,-.95,w*1.5,.85,-1.3,.05),BLACK);U(box(x-w*1.5,y-.92,z+1.36,.11,.1,.12,.03),IVORY);for(const s of[-1,1])U(cap(x,y,z,w*1.5+s*.05,.98,-1.44,w*1.5+s*.05,1.05,-1.58,.02),GOLD);}
-  // bendy arms with oven gloves
-  for(const s of[-1,1]){const h=handAt(s,[1.05,.98,.3],0,.95);limb(x,y,z,[s*.78,1.5,0],h,[s*.2,-.12,-.05],[.085,.085,.085],SLATE);const[X,Y1,Z]=at3(x,y,z,h);if(skip(X,Y1,Z,.6))continue;U(max(hyp(X,Z)-.2,abs(Y1-.17)-.09),IVORY);U(ell(X,Y1+.05,Z-.06,.23,.23,.26),CLOTH);U(ell(X+s*.2,Y1-.0,Z-.1,.09,.12,.11),CLOTH);if(D<.03&&M===CLOTH&&abs(fr(X+Y1,.15))<.014)M=GOLD;if(D<.03&&M===CLOTH&&abs(fr(X-Y1,.15))<.014)M=GOLD;if((AT>0&&s<0)||AIR){leaves(ell(X,Y1+.02,Z-.4,.24,.24,.3),x*1.4,y*1.4,z*1.4,LAVA,.5);leaves(ell(X,Y1-.12,Z-.52,.16,.18,.2),x*1.4,y*1.4,z*1.4,AMBER,.4);}}
-},{rad:34,tall:56,top:46,hip:.7});
+  for(const s of[-1,1]){const f=footAt(s,.44,.46,.28),k=limb(x,y,z,[s*.38,.95,0],[f[0],f[1]+.24,f[2]],[s*.04,0,.16],[.16,.15,.15],SLATE);for(let i=0;i<4;i++){const t=.2+i*.2;U(hyp(hyp(x-mix(s*.38,f[0],t),z-mix(0,f[2],t)-.07)-.17,y-mix(.95,f[1]+.24,t))-.035,METAL);}dome(x-k[0],y-k[1],z-k[2]-.06,.19,.2,.2,TEAM,GOLD,-.06);put(max(sm(ell(x-f[0],y-f[1]-.13,z-f[2]-.06,.25,.22,.3),box(x-f[0],y-f[1]-.09,z-f[2]-.24,.2,.09,.24,.07),.1),-(y-f[1])),STEEL,GOLD,abs(y-f[1]-.27)<.025);for(let i=-1;i<2;i++)cone(x,y,z,f[0]+i*.12,f[1]+.1,f[2]+.4,f[0]+i*.14,f[1]+.12,f[2]+.62,.055,METAL);}
+  // the body: heavy chrome with bolted armour and fire inside
+  const Y=y-1.68;{const o=box(x,Y,z,.88,.72,.56,.24),d=max(o,-box(x,Y-.68,z-.2,.6,.45,.1,.03),-box(x,Y-.68,z+.2,.6,.45,.1,.03));put(d,METAL,EMBER,abs(o)>.07&&Y>.2);for(const s of[-1,1])U(box(x,Y-.34,z-s*.2,.58,.05,.09,.02),EMBER);
+   put(max(box(x,Y+.6,z,.94,.17,.62,.08),-9),TEAM,GOLD,Y>-.47);for(const s of[-1,1]){put(max(box(x,Y,z,.91,.76,.59,.26),abs(abs(x)-.72)-.1),TEAM,GOLD,abs(abs(abs(x)-.72)-.085)<.02);for(let i=0;i<4;i++)for(const q of[-1,1])U(sph(x-s*.72,Y-.42+i*.28,z-q*.59,.04),GOLD);}put(max(box(x,Y-.62,z,.8,.08,.54,.05),-box(x,Y-.62,z,.64,.3,.36,.03)),STEEL,GOLD);}
+  // two blackened slabs of toast and the flames between them
+  for(const s of[-1,1]){const h=AIR?1.2:AT>0?1.12:AT<0?.62:.82+(s>0?.05:-.05)+abs(WL)*.06,[u,v]=rot(s*(AIR||AT>0?.18:.07),x-s*.02,Y-h),Z=z-s*.2,d=min(box(u,v+.06,Z,.46,.34,.065,.05),max(hyp(u*.92,v-.16)-.48,abs(Z)-.065,-v+.02));put(d,BARK2,SAND,abs(Z)>.05&&max(abs(u)-.37,abs(v)-.3)<0);if(D===d&&M===SAND&&(abs(fr(u+v,.22))<.025||abs(fr(u-v,.22))<.025))M=BARK2;}
+  for(let i=0;i<9;i++){const a=i*2.4,X=((i%5)-2)*.24,h=.35+.3*hash(i,AT+2,WL*3+4);cone(x,Y,z,X,.55,sin(a)*.22,X+sin(a)*.1,.75+h,sin(a)*.25-.05,.12,i&1?EMBER:AMBER);}
+  // the face: eyes like burners under a steel brow, and a grille full of fire
+  for(const s of[-1,1]){const[u,v]=rot(s*.42,x-s*.28,Y-.17);put(max(ell(u,v,z-.55,.2,.13,.09),v-.05),STEEL);U(max(ell(u,v,z-.59,.155,.095,.08),v-.035),AMBER);U(ell(u+s*.02,v+.02,z-.665,.03,.045,.02),BLACK);U(box(u,v-.085,z-.6,.24,.055,.1,.03),STEEL);}
+  {const o=AT>0||AIR?.22:.15,q=Y+.27-x*x*.35,d=max(abs(x)-.46,abs(q)-o);U(max(d,abs(z-.55)-.05),EMBER);U(max(abs(d)-.04,abs(z-.57)-.06),STEEL);for(let i=0;i<8;i++){const X=(i-3.5)*.115;cone(x,q,z,X,o,.61,X+.01,-.02,.63,.055,METAL);cone(x,q,z,X+.055,-o,.61,X+.055,.02,.63,.055,METAL);}}
+  // lever, exhausts and the torn cable
+  put(box(x-.93,Y-.05,z,.04,.42,.07,.02),STEEL);U(box(x-1.02,Y-(AT?-.2:.2),z,.15,.07,.13,.03),DRED);for(const s of[-1,1]){U(cap(x,Y,z,s*.5,-.1,-.6,s*.62,.7,-.75,.1,.1),BRONZE);U(sph(x-s*.63,Y-.74,z+.76,.08),EMBER);}
+  {const w=WK*.25,P=[[0,.95,-.6],[w,.55,-1.0],[w*1.5,.75,-1.4]];U(cap(x,y,z,...P[0],...P[1],.055),BLACK);U(cap(x,y,z,...P[1],...P[2],.055),BLACK);U(box(x-P[2][0],y-.8,z+1.45,.13,.11,.13,.03),STEEL);for(const s of[-1,1])cone(x,y,z,w*1.5+s*.06,.85,-1.55,w*1.5+s*.07,1.0,-1.8,.035,EYE);}
+  // arms: springs, spiked shoulders and boxing irons
+  for(const s of[-1,1]){pauldron(x,y,z,s,[.98,2.12,0],.3,2,TEAM,GOLD,2,METAL);const h=hold(s,[s*1.25,1.3,.45],s<0?[-1.2,1.9,-.55]:[.9,1.7,.65],s<0?[-.35,1.7,1.35]:[1.2,1.5,.2],[s*.95,2.8,.3]);limb(x,y,z,[s*.95,1.98,0],h,[s*.22,-.14,-.1],[.12,.12,.12],SLATE);const[X,V,Z]=at3(x,y,z,h);if(skip(X,V,Z,.95))continue;put(max(hyp(X,Z+.1)-.25,abs(V-.24)-.13),STEEL,GOLD,abs(abs(V-.24)-.11)<.025);U(box(X,V,Z-.05,.31,.28,.33,.13),TEAM);put(max(box(X,V,Z-.3,.33,.17,.12,.04),-9),METAL,GOLD,abs(V)>.13);for(let i=0;i<4;i++)cone(X,V,Z,(i-1.5)*.17,0,.38,(i-1.5)*.19,0,.68,.075,METAL);U(cap(X,V,Z,s*-.28,.08,-.05,s*-.3,.02,.2,.11),TEAM);
+   if((AT>0&&s<0)||AIR)for(let i=0;i<8;i++){const a=i*TAU/8;cone(X,V,Z,cos(a)*.24,sin(a)*.22,.0,cos(a)*.42,sin(a)*.4+.1,-.55-(i&1)*.25,.15,i&1?AMBER:EMBER);}}
+},{rad:46,tall:74,top:60,hip:.8,S:2.6,twist:.6});

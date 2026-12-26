@@ -1,22 +1,25 @@
-// The wild boar: Bram rides one, and three more come running when he calls.
-const hog=(x,y,z,m=FUR)=>{trot(x,y,z,.78,.5,.27,.2,m,BLACK);const d=sm(ell(x,y-1.0,z-.3,.45,.48,.56),ell(x,y-.95,z+.4,.42,.42,.5),.2);if(d-.08<D)U(d<.4?d+(noise(x*10,y*4,z*5)-.5)*.07:d-.04,m);
-  for(let i=0;i<8;i++){const t=i/7;cone(x,y,z,0,1.36-t*.08,.75-t*1.4,(i&1?.05:-.05),1.62-t*.12+(i&1)*.05,.55-t*1.4,.1,BARK2);}
-  const V=y-1.02+(AT>0||AIR?.1:0),Z=z-.92;U(sm(ell(x,V,Z,.33,.33,.34),cap(x,V,Z,0,-.08,.2,0,-.13,.48,.2,.17),.1),m);U(max(hyp(x,V+.13)-.17,abs(Z-.62)-.06),PINK);for(const s of[-1,1]){U(ell(x-s*.065,V+.13,Z-.69,.03,.045,.02),BLACK);U(ell(x-s*.17,V-.09,Z-.25,.045,.045,.05),BLACK);U(sph(x-s*.16,V-.11,Z-.29,.014),WHITE);U(box(x-s*.17,V-.17,Z-.25,.08,.03,.05,.02),BARK2);cone(x,V,Z,s*.2,.24,-.05,s*.38,.46,.02,.1,m);U(cap(x,V,Z,s*.17,-.2,.4,s*.31,-.12,.54,.055,.045),BONE);U(cap(x,V,Z,s*.31,-.12,.54,s*.3,.14,.6,.045,.008),BONE);}
-  U(cap(x,y,z,0,1.1,-.85,.08,1.28,-1.02,.035,.03),m);U(sph(x-.08,y-1.3,z+1.04,.055),BARK2);};
-MODEL.boar={...hero((x,y,z)=>hog(x,y,z)),rad:34,tall:36,hip:9,poses:3,S:2.4};
-// Bram the Boar Rider: more beard than dwarf, with a hammer that needs both of them to carry.
+// The war boar: Bram rides one, and three more come running when he calls. arm: it wears a face plate.
+const hog=(x,y,z,arm=0)=>{trot(x,y,z,.82,.55,.31,.23,FUR2,BLACK);const Y=y-abs(WL)*.04,d=sm(ell(x,Y-1.08,z-.32,.5,.56,.6),ell(x,Y-.98,z+.45,.45,.46,.54),.22);if(d-.12<D)U(d<.4?d+(noise(x*9,y*3,z*5)-.5)*.13:d-.06,FUR2);
+  for(let i=0;i<9;i++){const t=i/8;for(const s of[-1,1])cone(x,Y,z,s*.05,1.5-t*.12,.85-t*1.5,s*(.09+(i&1)*.09),1.95-t*.24-(i&1)*.08,.55-t*1.5,.13,MANE);}
+  const X=x,V=Y-1.1+(AT>0||AIR?.1:0),Z=z-1.0;if(!skip(X,V,Z,1)){U(sm(ell(X,V,Z,.37,.38,.38),cap(X,V,Z,0,-.08,.2,0,-.16,.52,.23,.17),.12),FUR2);U(max(hyp(X,V+.16)-.18,abs(Z-.66)-.06),SKIN);if(arm){const h=max(ell(X,V-.03,Z-.1,.37,.4,.5),-(V-.06-abs(X)*.4),Z-.52);put(h,BRONZE,GOLD,V<.11+abs(X)*.4||abs(X)<.03);cone(X,V,Z,0,.32,.3,0,.72,.42,.1,STEEL);}
+  for(const s of[-1,1]){U(ell(X-s*.07,V+.16,Z-.73,.032,.05,.02),BLACK);U(ell(X-s*.2,V-.05,Z-.28,.05,.035,.05),EMBER);U(cap(X,V,Z,s*.09,.04,.42,s*.3,.06,.18,.06),FUR2);cone(X,V,Z,s*.24,.24,-.05,s*.52,.44,-.1,.12,FUR2);
+    const P=[[.17,-.24,.42],[.42,-.24,.62],[.52,.06,.78],[.42,.38,.72]];for(let i=0;i<3;i++)U(cap(X,V,Z,s*P[i][0],P[i][1],P[i][2],s*P[i+1][0],P[i+1][1],P[i+1][2],[.085,.075,.055][i],[.075,.055,.008][i]),BONE);U(max(abs(hyp(X-s*.36,V+.22)-.085)-.02,abs(Z-.56)-.05),BRONZE);cone(X,V,Z,s*.12,-.2,.52,s*.2,.04,.66,.045,BONE);}}
+  U(cap(x,Y,z,0,1.1,-.92,.08,1.28,-1.12,.04,.03),FUR2);cone(x,Y,z,.08,1.28,-1.1,.1,1.05,-1.3,.07,MANE);};
+MODEL.boar={...hero((x,y,z)=>hog(x,y,z)),rad:36,tall:40,hip:9,poses:3,S:2.4};
+// Bram the Boar Rider: a dwarf king's smith in rune-cut plate, a beard like a fire, and a hammer the size of an anvil.
 MODEL.bram=hero((x,y,z)=>{
-  hog(x,y,z);
-  U(max(sm(ell(x,y-1.0,z,.49,.5,.4),ell(x,y-.95,z,.48,.48,.42),.1),-(y-.78),abs(z)-.32),CLOTH);if(D<.02&&M===CLOTH&&(abs(z)>.26||y<.85))M=GOLD;U(ell(x,y-1.42,z+.02,.32,.15,.34),BARK2);{const Z=z-.72,r=hyp(x,y-1.02);U(max(abs(r-.45)-.035,abs(Z)-.045),BARK);}
-  // the dwarf: short legs, round armour
-  for(const s of[-1,1]){limb(x,y,z,[s*.2,1.55,.02],[s*.54,1.05,.2],[s*.12,.1,.12],[.17,.15,.12],SLATE);U(ell(x-s*.55,y-.99,z-.27,.12,.11,.2),BARK);U(max(abs(hyp(x-s*.54,z-.2)-.1)-.05,abs(y-1.12)-.05),GOLD);}
-  U(sm(ell(x,y-1.75,z,.4,.34,.34),ell(x,y-2.0,z,.45,.25,.3),.12),METAL);if(D<.02&&M===METAL&&abs(x)<.0)M=GOLD;U(max(abs(hyp(x,z*1.12)-.38)-.06,abs(y-1.6)-.07),BARK);U(box(x,y-1.6,z-.37,.11,.1,.05,.03),GOLD);
-  for(const s of[-1,1]){const[u,v]=rot(s*.4,x-s*.47,y-2.12);U(max(ell(u,v,z,.27,.2,.28),-v-.04),CLOTH);U(max(abs(hyp(u,z)-.25)-.035,abs(v+.02)-.035),GOLD);U(sph(u,v-.18,z,.05),GOLD);}
-  // the beard, the nose, the helmet
-  {const Y=y-2.4,Z=z-.1;U(ell(x,Y,Z,.25,.25,.24),SKIN);const b=sm(ell(x,Y+.22,Z-.14,.29,.24,.19),ell(x,Y+.52,Z-.17,.2,.3,.13),.12);if(b-.1<D)U(b<.3?b+(noise(x*13,y*3,z*8)-.5)*.09:b-.05,GINGER);for(const s of[-1,1]){U(cap(x,Y,Z,s*.05,-.1,.27,s*.3,-.2,.24,.075,.02),GINGER);U(cap(x,Y,Z,s*.15,-.4,.22,s*.19,-.8,.26,.075,.05),GINGER);U(max(hyp(x-s*.185,Z-.26)-.08,abs(Y+.72)-.04),GOLD);U(ell(x-s*.095,Y-.04,Z-.21,.042,.04,.03),BLACK);const[u,v]=rot(s*-.25,x-s*.1,Y-.105);U(ell(u,v,Z-.225,.085,.035,.04),GINGER);}U(ell(x,Y+.04,Z-.27,.075,.07,.08),SKIN);
-   U(max(ell(x,Y-.08,Z,.31,.31,.31),-(Y-.08)),METAL);U(max(abs(hyp(x,Z)-.3)-.04,abs(Y-.11)-.045),GOLD);U(box(x,Y-.02,Z-.3,.03,.1,.03,.015),GOLD);U(max(abs(x)-.035,ell(x,Y-.08,Z,.34,.35,.34),-(Y-.1)),GOLD);for(const s of[-1,1]){U(cap(x,Y,Z,s*.27,.16,0,s*.48,.24,.02,.09,.07),BONE);U(cap(x,Y,Z,s*.48,.24,.02,s*.55,.54,.06,.07,.012),BONE);}}
-  // the hammer
-  const R=AIR?[-.65,2.85,.1]:AT<0?[-.7,2.8,-.4]:AT>0?[-.45,1.95,.8]:[-.74,1.7,.4],L=AIR?[.6,2.0,.5]:AT>0?[.65,1.7,.1]:[.5,1.62,.55];
-  for(const[s,h]of[[-1,R],[1,L]]){limb(x,y,z,[s*.46,2.05,0],h,[s*.14,-.1,-.1],[.13,.12,.1],SLATE,SKIN);U(sph(...at3(x,y,z,h),.115),BARK);U(cap(x,y,z,s*.5+(h[0]-s*.5)*.65,2.05+(h[1]-2.05)*.65-.02,h[2]*.65-.02,s*.5+(h[0]-s*.5)*.9,2.05+(h[1]-2.05)*.9,h[2]*.9,.125,.11),GOLD);}
-  {const t=AT<0?-.75:AT>0?1.35:AIR?-.1:.25,X=x-R[0],[Z,V]=rot(t,z-R[2],y-R[1]);if(hyp(X,V-.4,Z)-1.15<D){U(cap(X,V,Z,0,-.4,0,0,.8,0,.05),PLANK);U(box(X,V-.88,Z,.2,.2,.36,.06),METAL);for(const s of[-1,1])U(box(X,V-.88,Z-s*.34,.23,.23,.07,.03),GOLD);U(max(hyp(V-.88,Z)-.1,abs(X)-.215),RUNE);U(sph(X,V+.42,Z,.075),GOLD);}}
-},{rad:42,tall:64,top:55,hip:9,S:2.7,size:17});
+  hog(x,y,z,1);y-=abs(WL)*.05;
+  put(max(sm(ell(x,y-1.05,z,.55,.56,.44),ell(x,y-1.0,z,.53,.54,.47),.1),-(y-.72-.08*abs(sin(z*12))),abs(z)-.38),CLOTH,GOLD,abs(z)>.32||y<.86);U(ell(x,y-1.55,z+.02,.36,.17,.38),LEATH);
+  for(const s of[-1,1]){const k=limb(x,y,z,[s*.22,1.66,.02],[s*.62,1.05,.24],[s*.14,.1,.16],[.2,.18,.14],SLATE);dome(x-k[0],y-k[1],z-k[2]-.04,.2,.2,.22,METAL,GOLD,-.06);U(cap(x,y,z,s*.6,1.25,.23,s*.63,.98,.26,.16,.13),METAL);put(max(ell(x-s*.64,y-.94,z-.34,.15,.17,.28),-(y-.88)),METAL,GOLD,z>.5);}
+  // barrel body in plate, cut with runes
+  U(sm(ell(x,y-1.92,z,.48,.42,.4),ell(x,y-2.2,z,.56,.24,.36),.12),STEEL);{const d=max(ell(x,y-2.08,z-.03,.55,.42,.42),-(y-1.8));put(d,METAL,GOLD,y<1.86||abs(x)<.03);}put(max(abs(hyp(x,z*1.12)-.44)-.07,abs(y-1.74)-.1),LEATH,GOLD,abs(abs(y-1.74)-.08)<.02);U(box(x,y-1.74,z-.44,.17,.14,.06,.04),GOLD);U((abs(x)/.09+abs(y-1.74)/.09+abs(z-.5)/.04-1)*.04,CRYS);
+  for(const s of[-1,1]){pauldron(x,y,z,s,[.62,2.32,0],.38,3,TEAM,GOLD);U(max(hyp(x-s*.78,z)-.09,abs(y-2.62+.0)-.05),GOLD);cone(x,y,z,s*.7,2.5,0,s*.92,2.95,-.02,.09,STEEL);}
+  // the beard with gold rings, a broad nose, a winged iron helm
+  {const Y=y-2.62,Z=z-.14;if(!skip(x,Y,Z,1.1)){U(ell(x,Y,Z,.27,.26,.25),SKIN);const b=sm(sm(ell(x,Y+.24,Z-.14,.34,.27,.22),ell(x,Y+.58,Z-.24,.3,.36,.17),.14),cap(x,Y,Z,0,-.8,.26,-WK*.05,-1.08,.3,.14,.04),.1);if(b-.12<D)U(b<.3?b+(noise(x*12,y*2.6,z*7)-.5)*.13:b-.06,GINGER);
+   for(const s of[-1,1]){U(cap(x,Y,Z,s*.05,-.1,.29,s*.42,-.24,.24,.09,.02),GINGER);const g=cap(x,Y,Z,s*.2,-.42,.32,s*.28,-1.0,.4,.1,.07);U(g+.02*sin(Y*38),GINGER);for(const h of[-.62,-.9])U(max(hyp(x-s*(.225+(-h-.42)*.13),Z-.35-(-h-.42)*.13)-.115,abs(Y-h)-.045),GOLD);cone(x,Y,Z,s*.28,-1.0,.4,s*.3,-1.2,.42,.075,GINGER);const[u,v]=rot(s*.32,x-s*.11,Y-.03);U(ell(u,v,Z-.23,.05,.028,.04),EYE);U(cap(x,Y,Z,s*.04,.05,.29,s*.25,.15,.2,.055,.02),GINGER);}U(ell(x,Y+.05,Z-.29,.085,.075,.09),SKIN);
+   const h=max(ell(x,Y-.08,Z,.35,.38,.35),-(Y-.1));put(h,METAL,GOLD,Y<.16);U(max(abs(x)-.045,ell(x,Y-.08,Z,.375,.41,.375),-(Y-.1)),GOLD);U(max(abs(x)-.04-max(0,-Y)*.2,abs(Y-.03)-.13,abs(Z-.33)-.03),GOLD);U((abs(x)/.07+abs(Y-.27)/.1+abs(Z-.34)/.06-1)*.045,CRYS);
+   for(const s of[-1,1]){const P=[[.3,.2,0],[.62,.24,.06],[.8,.52,.1],[.72,.9,.16]];for(let i=0;i<3;i++)U(cap(x,Y,Z,s*P[i][0],P[i][1],P[i][2],s*P[i+1][0],P[i+1][1],P[i+1][2],[.13,.105,.075][i],[.105,.075,.008][i]),BONE);U(max(hyp(Y-.21,Z)-.15,abs(x-s*.38)-.05),GOLD);}}}
+  const R=hold(-1,[-.92,1.95,.45],[-.8,3.1,-.4],[-.45,2.2,1.0],[-.8,3.15,.2]),L=hold(1,[.72,1.8,.6],[.6,2.3,.5],[.85,2.0,-.1],[.8,2.3,.6]),d=aim([-.18,1,.12],[-.1,.7,-.75],[.3,.2,1],[.1,1,.1]);
+  for(const[s,h]of[[-1,R],[1,L]]){const e=limb(x,y,z,[s*.58,2.24,0],h,[s*.18,-.14,-.12],[.18,.17,.13],SLATE);gaunt(x,y,z,e,h,.15,METAL,GOLD,LEATH);}
+  {const[X,V,Z]=frame(x,y,z,R,d,[.55,0,1]);if(hyp(X,V-.5,Z)-1.35<D){U(cap(X,V,Z,0,-.65,0,0,1.0,0,.055,.065),BARK2);U(max(hyp(X,Z)-.075,abs(V)-.22),LEATH);const W=V-1.12;put(max(box(X,W,Z,.27,.27,.42,.05),(abs(X)+abs(W)-.44)*.72),STEEL,BRONZE,abs(Z)<.07);for(const s of[-1,1]){put(max(box(X,W,Z-s*.46,.32,.32,.13,.05),(abs(X)+abs(W)-.52)*.72),METAL,GOLD,abs(Z)<.37);}for(let i=-1;i<2;i++)if(abs(X)>.2)U(max(abs(abs(X)-.275)-.014,box(X,W-(i?.0:.09),Z-i*.19,.4,i?.13:.03,i?.022:.17,.01)),RUNE);U((abs(X)/.12+abs(W-.33)/.2+abs(Z)/.12-1)*.07,CRYS);U(sph(X,V+.7,Z,.11),GOLD);}}
+},{rad:50,tall:76,top:66,hip:9,S:2.6,size:16});

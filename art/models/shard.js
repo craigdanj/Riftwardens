@@ -1,16 +1,15 @@
-// Shard the Shardcat: a big dark cat with crystals for a mane. Runs on four legs.
+// Shard the Shardcat: a black panther with a storm of crystal growing out of her back.
 MODEL.shard=hero((x,y,z)=>{
-  const run=AIR?1:0,cr=AT<0?-.18:0,Y0=y-cr,arch=AT<0?.12:0; // crouches before it jumps
-  // legs, the near and far ones out of step
-  for(const s of[-1,1])for(const f of[1,-1]){const q=s*f*WK,l=max(0,s*f*WL)*.24,sz=f>0?.72:-.72,p=run?[s*.36,f>0?.62:.36,f>0?1.5:-1.45]:AT>0&&f>0&&s<0?[-.2,.95,1.55]:AT<0?[s*.44,.1,sz-.05]:[s*.32,.1+l,sz+q*.42+.04],h=[s*.3,1.02+cr,sz*.88];
-    limb(x,y,z,h,p,[s*.05,f>0?-.02:.05,f>0?-.16:.2],[f>0?.23:.27,.13,.1],NAVY);U(ell(x-p[0],y-p[1]+.0,z-p[2]-.07,.15,.11,.2),NAVY);for(let i=-1;i<2;i++)cone(x,y,z,p[0]+i*.075,p[1]-.02,p[2]+.2,p[0]+i*.09,p[1]-.07,p[2]+.36,.045,CRYS);U(max(hyp(x-p[0],z-p[2]+.03)-.15,abs(y-p[1]-.2)-.04),GOLD);}
-  // body: deep chest, thin waist
-  U(sm(sm(ell(x,Y0-1.2,z-.55,.42,.46,.6),ell(x,Y0-1.18-arch,z+.1,.33,.35,.6),.25),ell(x,Y0-1.2,z+.68,.38,.41,.48),.25),NAVY);if(D<.03&&M===NAVY&&abs(noise(x*3,y*4,z*2.4)-.5)<.032&&Y0>1.05)M=RUNE;U(ell(x,Y0-.92,z-.5,.27,.22,.42),SLATE);
-  // the mane and the ridge of crystals
-  for(let i=0;i<7;i++){const t=i/6,Z=.85-t*1.75,h=.62-t*.34+(i&1)*.08;shard(x,Y0,z,0,1.42+(i===0?.12:0),Z,(i&1?.07:-.07),1.5+h+(i===0?.1:0),Z-.32-t*.1,.13-t*.045,CRYS);if(i<4)for(const s of[-1,1])shard(x,Y0,z,s*.2,1.42,Z-.04,s*(.55-t*.2),1.78+h*.35,Z-.38,.09-t*.02,i&1?RUNE:CRYS);}
-  // tail with a crystal at the end
-  {const w=AIR?.2:WK*.18,a=[0,1.28+cr,-1.05],b=[w*.4,1.1,-1.6],c=[w,1.65,-2.0],e=[w*1.3,2.15,-1.85];U(cap(x,y,z,...a,...b,.11,.08),NAVY);U(cap(x,y,z,...b,...c,.08,.07),NAVY);U(cap(x,y,z,...c,...e,.07,.06),NAVY);shard(x,y,z,...e,e[0],e[1]+.55,e[2]+.12,.13,CRYS);shard(x,y,z,...e,e[0]+.2,e[1]+.32,e[2]-.1,.07,RUNE);shard(x,y,z,...e,e[0]-.2,e[1]+.32,e[2]-.1,.07,RUNE);}
-  // scarf and head
-  const hy=1.72+cr*1.2+(AT>0?-.08:0),hz=1.12+(AT>0?.14:0);U(cap(x,y,z,0,1.35+cr,.8,0,hy-.05,hz-.1,.27,.22),NAVY);{const X=x,Y=y-1.42-cr,Z=z-.88,[u,v]=rot(.6,Y,Z);U(hyp(hyp(X,v)-.3,u)-.095,CLOTH);if(D<.03&&M===CLOTH&&fr(Math.atan2(v,X),.5)>.17)M=GOLD;for(const s of[-1,1])U(cap(x,y,z,.22,1.45+cr,.62,.42+s*.1,1.2+cr+(WK||WL||AIR?.3:0),.1-s*.05,.08,.05),CLOTH);}
-  {const X=x,Y=y-hy,Z=z-hz;if(!skip(X,Y,Z,1)){U(sm(ell(X,Y,Z,.31,.28,.31),ell(X,Y+.09,Z-.27,.19,.15,.2),.1),NAVY);for(const s of[-1,1]){U(max(ell(X-s*.13,Y+.1,Z-.36,.12,.09,.12)),SLATE);const[u,v]=rot(s*.38,X-s*.145,Y-.05);U(ell(u,v,Z-.255,.085,.05,.06),EYE);U(ell(u-s*.0,v,Z-.3,.018,.045,.03),BLACK);const[e,f]=rot(s*-.35,X-s*.22,Y-.32);U(max((abs(e)*.9+abs(Z+.02)*.8+f*.42)-.16,-f-.14)*.7,NAVY);U(max((abs(e)*.9+abs(Z-.045)*.8+f*.42)-.1,-f-.1)*.7,CRYS);cone(X,Y,Z,s*.1,-.13,.42,s*.105,-.31,.44,.04,IVORY);for(let i=0;i<2;i++)U(cap(X,Y,Z,s*.18,-.1+i*.05,.42,s*.46,-.12+i*.12,.38,.012,.005),PALE);}U(ell(X,Y+.0,Z-.46,.055,.04,.04),PINK);shard(X,Y,Z,0,.2,.16,0,.52,.12,.09,CRYS);if(AT>0||AIR)U(ell(X,Y+.2,Z-.34,.11,.06,.08),RED);}}
-},{rad:40,tall:56,hip:9,S:2.9});
+  const cr=AT<0?-.22:WK||WL||AIR?0:-.05,Y=y-cr-abs(WL)*.05;
+  trot(x,y,z,1.0+cr*.6,.78,.32,.235,NAVY,NAVY);for(const s of[-1,1])for(const f of[1,-1])if(!AIR&&!AT){const u=max(0,s*f*WL)*.22,Z=f*.78+(WK||WL?0:s*f*.1)+s*f*WK*.5+.03;U(max(abs(hyp(x-s*.32,z-Z+.03)-.13)-.035,abs(y-.36-u)-.05),GOLD);shard(x,y,z,s*.36,.62+u,Z-.1,s*.5,1.0+u,Z-.3,.07,CRYS);}
+  // lean and muscular
+  {const d=sm(sm(ell(x,Y-1.2,z-.6,.43,.5,.58),ell(x,Y-1.22,z+.12,.29,.32,.66),.24),ell(x,Y-1.2,z+.72,.37,.42,.46),.24);U(d,NAVY);if(D===d&&abs(noise(x*2.8,y*3.6,z*2.4)-.5)<.026&&Y>1.0)M=RUNE;}
+  // the crystals: a crest over the shoulders that falls away down the back
+  for(let i=0;i<9;i++){const t=i/8,Z=.9-t*1.75,h=.98-t*.66-(i&1)*.16;shard(x,Y,z,(i&1?.06:-.06),1.42,Z,(i&1?.14:-.14),1.62+h,Z-.5-t*.1,.16-t*.06,CRYS);if(i<6)for(const s of[-1,1])shard(x,Y,z,s*.24,1.42-t*.05,Z-.06,s*(.82-t*.34),1.8+h*.5,Z-.55,.115-t*.035,i%3===1?RUNE:CRYS);}
+  {const w=AIR?.2:WK*.22,P=[[0,1.32,-1.1],[w*.4,1.0,-1.65],[w,1.15,-2.15],[w*1.3,1.7,-2.4]];for(let i=0;i<3;i++)U(cap(x,Y,z,...P[i],...P[i+1],.115-i*.02,.095-i*.02),NAVY);const e=P[3];for(const[a,b,c,q]of[[0,.75,-.05,.15],[.26,.45,-.2,.08],[-.26,.45,-.2,.08],[0,.35,.3,.07]])shard(x,Y,z,...e,e[0]+a,e[1]+b,e[2]+c,q,a?RUNE:CRYS);}
+  // collar, and the head held low
+  const hy=1.62+(AT>0?-.05:0),hz=1.35+(AT>0?.18:0);U(cap(x,Y,z,0,1.38,.8,0,hy-.02,hz-.08,.32,.24),NAVY);{const[u,v]=rot(.75,Y-1.48,z-.98);put(max(abs(hyp(x,v)-.33)-.05,abs(u)-.1),TEAM,GOLD,abs(abs(u)-.08)<.022);U((abs(x)/.1+abs(u)/.14+abs(v-.38)/.07-1)*.055,CRYS);}
+  {const X=x,V=Y-hy,Z=z-hz,open=AT||AIR?.17:.05;if(!skip(X,V,Z,1.1)){U(sm(sm(ell(X,V,Z,.3,.26,.3),ell(X,V+.06,Z-.28,.185,.14,.22),.1),ell(X,V-.08,Z-.12,.25,.13,.22),.08),NAVY);U(cap(X,V,Z,0,-.17-open*.3,.1,0,-.17-open,.34,.13,.085),NAVY);U(ell(X,V+.13+open*.4,Z-.3,.09,.03+open*.35,.13),DRED);
+    for(const s of[-1,1]){const[u,v]=rot(s*.5,X-s*.145,V-.045);U(ell(u,v,Z-.25,.095,.036,.07),EYE);const[a,b]=rot(s*.42,X-s*.15,V-.115);U(box(a,b,Z-.23,.13,.03,.1,.03),NAVY);cone(X,V,Z,s*.17,.14,-.06,s*.36,.55,-.2,.14,NAVY);shard(X,V,Z,s*.15,.17,.02,s*.27,.5,-.12,.06,CRYS);cone(X,V,Z,s*.095,-.1,.43,s*.1,-.38,.45,.05,BONE);cone(X,V,Z,s*.07,-.16-open,.36,s*.075,-.05-open,.38,.028,BONE);shard(X,V,Z,s*.2,-.05,.05,s*.5,-.02,-.3,.07,CRYS);U(cap(X,V,Z,s*.24,-.04,.22,s*.1,-.02,.42,.012),RUNE);}
+    U(ell(X,V+.0,Z-.48,.06,.04,.04),BLACK);shard(X,V,Z,0,.15,.2,0,.62,.02,.1,CRYS);}}
+},{rad:52,tall:62,top:56,hip:9,S:2.6,size:16});
