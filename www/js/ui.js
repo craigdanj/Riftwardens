@@ -20,7 +20,7 @@
   function radios(box, list, now, f) { box.innerHTML = ''; for (const [v, name] of list) { const b = el('button', 'pick' + (v === now ? ' on' : ''), name); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', v === now); b.onclick = () => { K.audio.play('click'); for (const q of box.children) { q.classList.toggle('on', q === b); q.setAttribute('aria-checked', q === b); } f(v); }; box.append(b); } }
   U.menu = () => {
     if (!$('heroes').children.length) {
-      for (const [id, h] of Object.entries(K.HEROES)) { const b = el('button', 'hero ' + h.race, `<span>${h.name}</span>`); b.dataset.id = id; b.setAttribute('role', 'radio'); b.style.setProperty('--face', `url(${face(id)})`); b.onclick = () => { K.audio.unlock(); K.audio.play('select'); choose(id); }; $('heroes').append(b); }
+      for (const [id, h] of Object.entries(K.HEROES)) { const b = el('button', 'hero ' + h.race, `<span>${h.name}</span>`); b.dataset.id = id; b.setAttribute('role', 'radio'); b.style.setProperty('--face', `url(${K.card(id)})`); b.onclick = () => { K.audio.unlock(); K.audio.play('select'); choose(id); }; $('heroes').append(b); }
       radios($('sizes'), [[1, '1 v 1'], [3, '3 v 3'], [5, '5 v 5']], U.size, (v) => { U.size = v; store.set('size', v); }); radios($('levels'), Object.entries(K.LEVELS).map(([k, l]) => [k, l.name]), U.level, (v) => { U.level = v; store.set('level', v); });
     } choose(U.pick); U.screen('menu');
   };

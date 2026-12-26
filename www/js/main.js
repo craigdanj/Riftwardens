@@ -1,8 +1,8 @@
 // Ties it together: loading, starting a match, the clock, sounds and the camera.
 (function (K) {
-  const T = K.TILE, DT = K.DT, I = K.ISO, hyp = Math.hypot, G = K.game = { S: null, me: null, paused: false }, faces = {}, heads = {}, frame = () => new Promise((ok) => setTimeout(ok, 0));
-  K.face = (id, foe) => faces[id + (foe ? 1 : 0)]; K.head = (id, foe) => heads[id + (foe ? 1 : 0)];
-  const crop = (im, [x, y, s]) => { const c = K.canvas(112, 112), W = im.width; c.getContext('2d').drawImage(im, (x - s / 2) * W, (y - s / 2) * W, s * W, s * W, 0, 0, 112, 112); return c.toDataURL(); };
+  const T = K.TILE, DT = K.DT, I = K.ISO, hyp = Math.hypot, G = K.game = { S: null, me: null, paused: false }, faces = {}, heads = {}, cards = {}, frame = () => new Promise((ok) => setTimeout(ok, 0));
+  K.face = (id, foe) => faces[id + (foe ? 1 : 0)]; K.head = (id, foe) => heads[id + (foe ? 1 : 0)]; K.card = (id) => cards[id];
+  const crop = (im, [x, y, s], n = 112) => { const c = K.canvas(n, n), W = im.width; c.getContext('2d').drawImage(im, (x - s / 2) * W, (y - s / 2) * W, s * W, s * W, 0, 0, n, n); return c.toDataURL(); };
   G.cmd = (c) => (G.S && G.me && G.S.winner === null ? G.S.cmd(G.me.id, c) : false);
   // Heroes and minions are in files of their own; a building may have a second picture for its moving part.
   const PARTS = { howitzer: ['howitzer-top'], lasher: ['lasher-top'] }, ALIVE = ['mote', 'nipper', 'rigger', 'bastion', 'mite'];
@@ -10,7 +10,7 @@
   async function boot() {
     const U = K.ui; U.screen('load'); G.R = new K.Renderer(document.getElementById('view'));
     try {
-      const ids = Object.keys(K.HEROES); await I.prepare(['portraits'], ids.flatMap((h) => [['face:' + h, 0], ['face:' + h, 1]])); for (const h of ids) { faces[h + 0] = K.PICS['face:' + h].src; faces[h + 1] = I.sheet('face:' + h, 1).c.toDataURL('image/webp', 0.9); for (const s of [0, 1]) heads[h + s] = crop(I.sheet('face:' + h, s).c, K.HEROES[h].face); U.progress(0.1 + 0.9 * (ids.indexOf(h) + 1) / ids.length); await frame(); }
+      const ids = Object.keys(K.HEROES); await I.prepare(['portraits'], ids.flatMap((h) => [['face:' + h, 0], ['face:' + h, 1]])); for (const h of ids) { faces[h + 0] = K.PICS['face:' + h].src; faces[h + 1] = I.sheet('face:' + h, 1).c.toDataURL('image/webp', 0.9); { const [x, y, s] = K.HEROES[h].face, k = s * 1.75; cards[h] = crop(I.sheet('face:' + h, 0).c, [x, y + k * 0.1, k], 260); } for (const s of [0, 1]) heads[h + s] = crop(I.sheet('face:' + h, s).c, K.HEROES[h].face); U.progress(0.1 + 0.9 * (ids.indexOf(h) + 1) / ids.length); await frame(); }
     } catch (e) { U.progress(0, 'Something is missing: ' + e.message); return; }
     U.menu(); const s = document.createElement('script'); s.src = 'js/music.js'; s.onload = () => K.audio.music(document.body.dataset.screen === 'menu'); document.head.append(s); addEventListener('pointerdown', () => K.audio.unlock(), { once: true }); requestAnimationFrame(loop);
   }
