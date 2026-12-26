@@ -202,7 +202,7 @@
     },
   };
   // Where the face is in each portrait: middle and size, as shares of its width.
-  const FACES = { grumble: [0.49, 0.41, 0.38], runa: [0.517, 0.38, 0.42], shard: [0.83, 0.75, 0.42], oak: [0.535, 0.58, 0.5], weaver: [0.578, 0.37, 0.36], petal: [0.52, 0.55, 0.68], slugger: [0.51, 0.28, 0.42], toasty: [0.5, 0.535, 0.54], patch: [0.485, 0.37, 0.44], ronin: [0.66, 0.317, 0.42], lyra: [0.5, 0.334, 0.48], skarn: [0.478, 0.308, 0.44], bram: [0.65, 0.35, 0.46], sol: [0.54, 0.58, 0.46], nyx: [0.584, 0.496, 0.42], blight: [0.58, 0.3, 0.34] };
+  const FACES = { grumble: [0.49, 0.41, 0.38], runa: [0.517, 0.38, 0.42], shard: [0.83, 0.75, 0.42], oak: [0.535, 0.58, 0.5], weaver: [0.578, 0.37, 0.36], petal: [0.52, 0.55, 0.68], slugger: [0.51, 0.28, 0.42], toasty: [0.5, 0.535, 0.54], patch: [0.485, 0.37, 0.44], ronin: [0.66, 0.317, 0.42], lyra: [0.47, 0.265, 0.5], skarn: [0.478, 0.308, 0.44], bram: [0.65, 0.35, 0.46], sol: [0.54, 0.58, 0.46], nyx: [0.584, 0.496, 0.42], blight: [0.58, 0.3, 0.34] };
   for (const [id, h] of Object.entries(K.HEROES)) { h.face = FACES[id]; h.id = h.art = id; h.hero = true; h.base = h.base || h.race; // base: whose buildings that side gets
     h.sight = 9; h.tags = []; for (const a of h.abilities) if (a.stops === undefined) a.stops = 'any'; }
 
