@@ -70,11 +70,18 @@
     // Wait for the ground round a place, so that a match never opens on a black screen.
     async warm() { const G = K.GROUND, all = []; for (let b = 0; b < G.NY; b++) for (let a = 0; a < G.NX; a++) { const q = new Image(); q.src = `land/${a}-${b}.jpg`; this.squares.set(b * 100 + a, q); all.push(q.decode().catch(() => {})); } await Promise.all(all); }
     pose(u, s) {
-      const S = this.sim, since = S.time - u.shotT, walk = u.moving && !u.stunT; if (s.poses === 1) return 0;
-      if (s.poses >= 8) return u.dash ? 7 : since < 0.12 ? 5 : since < 0.3 ? 6 : walk ? 1 + (Math.floor(this.gait(u) * 4) % 4) : 0;
-      return since < 0.2 ? 3 : walk ? [1, 0, 2, 0][Math.floor(this.gait(u) * 4) % 4] : 0;
+      const S = this.sim, since = S.time - u.shotT, v = this.see.get(u.id), walk = !!v && v.walk, g = v ? ((v.step % 1) + 1) % 1 : 0; if (s.poses === 1) return 0;
+      // heroes: 1 to 6 walking, 7 drawing back, 8 striking, 9 in the air, 10 and 11 striking on the move, so that the legs never stop while somebody runs
+      if (s.poses === 12) return u.dash ? 9 : walk ? since >= 0.08 && since < 0.32 ? 10 + Math.round(g * 2) % 2 : 1 + Math.round(g * 6) % 6 : since < 0.12 ? 7 : since < 0.32 ? 8 : 0;
+      if (s.poses >= 8) return u.dash ? 7 : walk ? since < 0.2 ? 6 : 1 + Math.floor(g * 4) : since < 0.12 ? 5 : since < 0.3 ? 6 : 0;
+      return since < 0.2 ? 3 : walk ? [1, 0, 2, 0][Math.floor(g * 4)] : 0;
     }
-    gait(u) { const v = this.see.get(u.id); return v ? v.step % 1 : 0; }
+    gait(u) { const v = this.see.get(u.id); return v ? ((v.step % 1) + 1) % 1 : 0; }
+    // Steps follow the way that was really covered: also when pushed aside, when slowed, or when stepping back from an enemy.
+    tread(u, v, x, y, dt) {
+      if (dt <= 0) return; const dx = x - (v.lx === undefined ? x : v.lx), dy = y - (v.ly === undefined ? y : v.ly), d = hyp(dx, dy); v.lx = x; v.ly = y; if (d > 70) return; // a jump from place to place is no step
+      v.sp += (d / dt - v.sp) * Math.min(1, dt * 16); v.walk = !u.dash && v.sp > (v.walk ? 9 : 16); if (v.walk) v.step += (dx * Math.cos(v.dir) + dy * Math.sin(v.dir) < -0.25 * d ? -1 : 1) * d / ((K.PICS[u.type] && K.PICS[u.type].stride) || (u.hero ? 42 : 25));
+    }
     draw(me, alpha, dt, aim) {
       const { g, sim: S, cam: c } = this; this.t += dt; const pos = (u) => [mix(u.px, u.x, alpha), mix(u.py, u.y, alpha)];
       if (!this.vig) { const v = this.vig = K.canvas(256, 256), q = v.getContext('2d'), r = q.createRadialGradient(128, 118, 80, 128, 128, 182); r.addColorStop(0, 'rgba(8,14,18,0)'); r.addColorStop(1, 'rgba(8,14,18,.42)'); q.fillStyle = r; q.fillRect(0, 0, 256, 256); }
@@ -87,7 +94,7 @@
       const mp = me && !me.dead ? pos(me) : null, mX = mp && I.x(...mp), mY = mp && I.y(...mp);
       for (let i = a; i < P.length && P[i].d < hi; i++) { const p = P[i]; if (p.X < x0 - 110 || p.X > x1 + 110) continue; list.push(p); if (p.low) continue; const s = I.sheet(p.type), tall = s ? s.top * I.VZ * p.k : 0, over = mp && p.d > mp[1] && Math.abs(p.X - mX) < 26 * p.k + 6 && p.Y - tall < mY - 4 && p.Y > mY; p.a += ((over ? 0.38 : 1) - p.a) * Math.min(1, dt * 9); }
       for (const e of S.blds) { const X = I.x(e.x, e.y), Y = I.y(e.x, e.y); if (X > x0 - 160 && X < x1 + 160 && Y > y0 - 90 && Y < y1 + 190) list.push({ e, d: e.y, X, Y }); }
-      for (const u of S.units) { if (!this.seen(u.x, u.y, u.owner) || S.hidden(this.side, u)) continue; const [x, y] = pos(u), X = I.x(x, y), Y = I.y(x, y); let v = this.see.get(u.id); if (!v) this.see.set(u.id, v = { step: Math.random(), a: 0, dir: u.dir }); v.a = Math.min(1, v.a + dt * 4); if (u.moving) v.step += dt * S.speed(u) / (u.hero ? 62 : 44); let q = u.dir - v.dir; q = Math.atan2(Math.sin(q), Math.cos(q)); v.dir += q * Math.min(1, dt * 16); if (X < x0 - 60 || X > x1 + 60 || Y < y0 - 40 || Y > y1 + 90) continue; list.push({ u, v, d: y, X, Y, x, y }); }
+      for (const u of S.units) { if (!this.seen(u.x, u.y, u.owner) || S.hidden(this.side, u)) continue; const [x, y] = pos(u), X = I.x(x, y), Y = I.y(x, y); let v = this.see.get(u.id); if (!v) this.see.set(u.id, v = { step: Math.random(), a: 0, dir: u.dir, sp: 0, walk: false }); v.a = Math.min(1, v.a + dt * 4); this.tread(u, v, x, y, dt); let q = u.dir - v.dir; q = Math.atan2(Math.sin(q), Math.cos(q)); v.dir += q * Math.min(1, dt * 16); if (X < x0 - 60 || X > x1 + 60 || Y < y0 - 40 || Y > y1 + 90) continue; list.push({ u, v, d: y, X, Y, x, y }); }
       list.sort((p, r) => p.d - r.d); const bars = [];
       for (const o of list) { if (o.type) { if (o.a < 0.99) g.globalAlpha = o.a; I.draw(g, I.sheet(o.type), 0, o.pose, o.X, o.Y, o.k); g.globalAlpha = 1; } else if (o.e) { this.building(o); bars.push(o); } else { this.unit(o, me); bars.push(o); } }
       for (const s of S.shots) { const x = mix(s.px, s.x, alpha), y = mix(s.py, s.y, alpha), d = hyp(s.tx - s.x, s.ty - s.y), z = s.z0 > 20 ? 12 + (s.z0 - 12) * clamp(d / 200) : 12; if (this.seen(x, y, s.owner)) this.missile(x, y, z, Math.atan2(s.ty - s.y, s.tx - s.x), look(s.w.fx), s.w.fx === 'shell' ? 6 : 4.2, s.w.fx); }
@@ -127,9 +134,9 @@
       if (k < 0.3 && Math.random() < 0.3) this.part(e.x + (Math.random() - 0.5) * 34, e.y + (Math.random() - 0.5) * 34, 20, { vz: 50, life: 0.5, r: 7, c: '#ff9330', kind: 'flame' });
     }
     unit(o, me) {
-      const { g } = this, u = o.u, S = this.sim, t = u.type, s = I.sheet(t, u.owner), k = (u.hero ? K.PICS[t] && K.PICS[t].own ? 1 : K.SCALE : K.PICS[t] && K.PICS[t].own ? 1 : K.SCALE), since = S.time - u.shotT; let z = 0; if (u.dash) { const q = clamp(hyp(o.x - u.dash.x0, o.y - u.dash.y0) / u.dash.d0); z = Math.sin(q * Math.PI) * Math.min(70, u.dash.d0 * 0.32); } else if (u.moving) z = Math.abs(Math.sin(o.v.step * TAU)) * 1.8;
+      const { g } = this, u = o.u, S = this.sim, t = u.type, s = I.sheet(t, u.owner), k = (u.hero ? K.PICS[t] && K.PICS[t].own ? 1 : K.SCALE : K.PICS[t] && K.PICS[t].own ? 1 : K.SCALE), since = S.time - u.shotT; let z = 0; if (u.dash) { const q = clamp(hyp(o.x - u.dash.x0, o.y - u.dash.y0) / u.dash.d0); z = Math.sin(q * Math.PI) * Math.min(70, u.dash.d0 * 0.32); } else if (o.v.walk && s && s.poses < 12) z = Math.abs(Math.sin(o.v.step * TAU)) * 1.8;
       if (u.hero) { const c = u === me ? '#9dffb0' : SIDE[u.owner]; g.save(); g.translate(o.X, o.Y); g.scale(1, 0.577); g.globalAlpha = 0.3; g.fillStyle = c; g.beginPath(); g.arc(0, 0, u.r * 1.45, 0, TAU); g.fill(); g.globalAlpha = 0.95; g.strokeStyle = c; g.lineWidth = 2.2; g.stroke(); if (u.recall > 0) { g.globalAlpha = 0.9; g.strokeStyle = '#8fe4ff'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 26 + Math.sin(this.t * 6) * 2, 0, TAU * (1 - u.recall / 5)); g.stroke(); g.drawImage(glow('#6fd4ff'), -40, -40, 80, 80); } g.restore(); g.globalAlpha = 1; }
-      const lunge = since < 0.16 && u.def.w.range < 1.5 ? Math.sin(since / 0.16 * Math.PI) * 5 : 0, breathe = u.moving ? 1 : 1 + Math.sin(this.t * 2.6 + u.id) * 0.012, X = o.X + Math.cos(u.aim) * lunge, Y = o.Y + Math.sin(u.aim) * I.KY * lunge - z * I.VZ, ghost = u.hideT > 0 ? 0.4 : 1; g.globalAlpha = o.v.a * ghost;
+      const lunge = since < 0.16 && u.def.w.range < 1.5 ? Math.sin(since / 0.16 * Math.PI) * 5 : 0, breathe = o.v.walk ? 1 : 1 + Math.sin(this.t * 2.6 + u.id) * 0.012, X = o.X + Math.cos(u.aim) * lunge, Y = o.Y + Math.sin(u.aim) * I.KY * lunge - z * I.VZ, ghost = u.hideT > 0 ? 0.4 : 1; g.globalAlpha = o.v.a * ghost;
       if (s) { g.save(); g.translate(X, Y); g.scale(1, breathe); I.draw(g, s, o.v.dir, this.pose(u, s), 0, 0, k); if (I.has(t + ':top')) I.draw(g, I.sheet(t + ':top', u.owner), u.aim, 0, 0, 0, k); if (S.time - u.lastHit < 0.09 && u.lastHit > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; I.draw(g, s, o.v.dir, this.pose(u, s), 0, 0, k); g.globalCompositeOperation = 'source-over'; } g.restore(); } g.globalAlpha = 1;
       const top = I.tall(t) * k * I.VZ;
       if (u.sh > 1 && u.hero) { g.globalAlpha = 0.3 + 0.1 * Math.sin(this.t * 5); g.drawImage(glow('#bfe9ff'), X - 26, Y - top - 6, 52, top + 22); g.globalAlpha = 0.7; g.strokeStyle = '#d9f4ff'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(X, Y - top * 0.46, 21, top * 0.6, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; }
