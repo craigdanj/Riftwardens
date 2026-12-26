@@ -48,6 +48,7 @@ Wanderers borrow a base from one of the three peoples.
 - `www/js/render.js`, `iso.js` drawing; `ui.js`, `main.js` screens, controls and the clock
 - `art/models/` every hero, helper, tree and ruin as a formula; `tools/paint.js` turns them into pictures (`node tools/paint.js draft runa` for a quick look, `look runa` for a large one in `build/look.png`, `fit` to check that nothing is cut off, `node tools/paint.js runa` for the real thing, `portraits` for the hero screen)
 - `tools/land.js` paints the ground
+- `tools/icon.js` draws the app icon
 
 ## Checks
 
